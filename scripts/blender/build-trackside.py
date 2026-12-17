@@ -44,6 +44,11 @@ M_PANEL = mat('ArmcoPanel', (0.55, 0.57, 0.60), rough=0.45, metal=0.5)
 M_POST  = mat('ArmcoPost',  (0.20, 0.21, 0.23), rough=0.6, metal=0.3)
 M_TIRE  = mat('TireBlack', (0.03, 0.03, 0.035), rough=0.9)
 M_WHT   = mat('TireWhite', (0.75, 0.75, 0.74), rough=0.7)
+M_CONC  = mat('StandConcrete', (0.42, 0.44, 0.47), rough=0.8)
+M_ROOF  = mat('StandRoof', (0.80, 0.82, 0.85), rough=0.5)
+M_SEAT  = mat('StandSeat', (0.10, 0.22, 0.45), rough=0.7)
+M_PITW  = mat('PitWall', (0.55, 0.53, 0.50), rough=0.75)
+M_PITD  = mat('PitDoor', (0.06, 0.07, 0.09), rough=0.4, metal=0.2)
 
 # ------------------------------------------------------------
 # Helpers
@@ -113,6 +118,66 @@ for ci, cy in enumerate(col_y):
         tire.data.materials.append(m)
         tire_parts.append(tire)
 tirewall = parent_to('TireWall', tire_parts, None)
+
+# ------------------------------------------------------------
+# Grandstand: 40 m segment, stepped seating rising toward +X,
+# front (low side) at -X so the game can face it at the track
+# ------------------------------------------------------------
+stand_parts = []
+for i in range(5):
+    top = 1.0 + i * 1.1
+    stand_parts.append(box(f'SeatTier{i}', i * 2.0, 0, top / 2, 2.0, 40, top, M_SEAT))
+stand_parts.append(box('StandFront', -1.2, 0, 0.5, 0.4, 40, 1.0, M_CONC))
+stand_parts.append(box('StandBack', 9.2, 0, 3.25, 0.4, 40, 6.5, M_CONC))
+stand_parts.append(box('StandRoofSlab', 4.5, 0, 8.0, 11.0, 40, 0.4, M_ROOF))
+for py in (-15, 0, 15):
+    stand_parts.append(box('StandColumn', 9.0, py, 4.0, 0.3, 0.3, 8.0, M_CONC))
+grandstand = parent_to('Grandstand', stand_parts, None)
+
+# ------------------------------------------------------------
+# Pit building: 30 m block, garage doors on the -X face, tower at +Y end
+# ------------------------------------------------------------
+pit_parts = []
+pit_parts.append(box('PitBlock', 0, 0, 3.0, 12, 30, 6.0, M_PITW))
+for i, py in enumerate((-10, -5, 0, 5, 10)):
+    pit_parts.append(box(f'PitDoor{i}', -6.0, py, 1.6, 0.3, 3.6, 3.2, M_PITD))
+pit_parts.append(box('PitFascia', 0, 0, 6.2, 12.6, 30.6, 0.5, M_PITD))
+pit_parts.append(box('PitTower', 0, 18, 5.0, 6, 6, 10.0, M_PITW))
+pit_parts.append(box('PitTowerGlass', -3.05, 18, 8.0, 0.2, 4.0, 1.5, M_PITD))
+pit = parent_to('PitBuilding', pit_parts, None)
+
+# ------------------------------------------------------------
+# RoadsideStand: Grab3D "Cozy Gas Station & Roadside" inspired —
+# canopy on four columns, fuel island with two pumps and a kiosk.
+# The opening faces -X so the game can turn it towards the track.
+# ------------------------------------------------------------
+rs_parts = []
+rs_parts.append(box('StandCanopy', 0, 0, 4.6, 9.0, 12.0, 0.5, M_ROOF))
+rs_parts.append(box('StandCanopyEdge', 0, 0, 4.95, 9.6, 12.6, 0.2, M_PITD))
+for cx in (-3.8, 3.8):
+    for cy in (-5.2, 5.2):
+        rs_parts.append(box('StandColumn', cx, cy, 2.3, 0.35, 0.35, 4.6, M_STEEL))
+rs_parts.append(box('StandIsland', -1.6, -2.2, 0.06, 2.4, 4.6, 0.12, M_CONC))
+for py in (-3.4, -1.2):
+    rs_parts.append(box('FuelPump', -1.6, py, 0.75, 0.7, 0.5, 1.5, M_DARK))
+    rs_parts.append(box('FuelPumpTop', -1.6, py, 1.62, 0.75, 0.55, 0.25, M_WHT))
+rs_parts.append(box('StandKiosk', 2.6, 0, 1.6, 3.2, 6.0, 3.2, M_PITW))
+rs_parts.append(box('StandKioskRoof', 2.6, 0, 3.35, 3.6, 6.4, 0.3, M_PITD))
+rs_parts.append(box('StandKioskGlass', 0.95, 0, 1.9, 0.12, 3.4, 1.2, M_PITD))
+roadside = parent_to('RoadsideStand', rs_parts, None)
+
+# ------------------------------------------------------------
+# Billboard: two-post roadside board, panel faces -X (towards
+# the track once the game rotates the instance)
+# ------------------------------------------------------------
+M_BB = mat('BillboardRed', (0.72, 0.05, 0.05), rough=0.55)
+bb_parts = []
+for py in (-3.2, 3.2):
+    bb_parts.append(box('BillboardPost', 0, py, 2.2, 0.4, 0.4, 4.4, M_STEEL))
+bb_parts.append(box('BillboardFrame', 0, 0, 5.6, 0.5, 9.0, 3.6, M_DARK))
+bb_parts.append(box('BillboardPanel', -0.3, 0, 5.6, 0.12, 8.4, 3.0, M_WHT))
+bb_parts.append(box('BillboardStripe', -0.38, 0, 5.6, 0.06, 8.4, 0.8, M_BB))
+billboard = parent_to('Billboard', bb_parts, None)
 
 # ------------------------------------------------------------
 # Bake transforms, export, save

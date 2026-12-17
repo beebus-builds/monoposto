@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Monoposto Racing — multiplayer in your browser</title>
+  <title>Monoposto Racing — Formula Racing in your browser</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0e14'/%3E%3Cpath d='M7 22V10h6l3 6 3-6h6v12h-4v-6l-3 6h-4l-3-6v6z' fill='%23e10600'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="/style.css" />
   <script type="importmap">
     { "imports": {
@@ -15,81 +16,370 @@
 <body>
   <canvas id="game"></canvas>
 
-  <!-- Main menu -->
-  <div id="menu" class="overlay">
-    <div class="panel">
-      <h1>🏁 MONOPOSTO <span>RACING</span></h1>
-      <p class="tagline">3D open-wheel multiplayer. Share a code, race your friends.</p>
-      <label for="nameInput">Your name</label>
-      <input id="nameInput" maxlength="16" placeholder="Player" autocomplete="off" />
-      <button id="createBtn" class="btn primary">Create race</button>
-      <div class="joinRow">
-        <input id="codeInput" maxlength="4" placeholder="CODE" autocomplete="off" />
-        <button id="joinBtn" class="btn">Join</button>
+  <div id="ui">
+
+    <!-- ============ LOADING ============ -->
+    <div id="scr-loading" class="screen">
+      <div class="loadBox">
+        <div class="logo">MONOPOSTO<span>RACING</span></div>
+        <div class="loadBar"><div id="loadFill" class="loadFill"></div></div>
+        <div id="loadText" class="loadText">Preparing the grid…</div>
       </div>
-      <p id="menuError" class="error"></p>
-      <p class="help">Drive: <b>W A S D</b> or arrow keys · <b>Space</b> = brake</p>
     </div>
+
+    <!-- ============ MAIN MENU ============ -->
+    <div id="scr-main" class="screen hidden">
+      <div class="menuWrap">
+        <div class="logo big">MONOPOSTO<span>RACING</span></div>
+        <div class="tagline">Formula racing. Your browser. Your friends.</div>
+        <div class="nameRow">
+          <label for="nameInput">Driver name</label>
+          <input id="nameInput" maxlength="16" placeholder="Your name" autocomplete="off" />
+        </div>
+        <nav class="menuNav">
+          <button id="btnQuick" class="btn primary big">QUICK RACE</button>
+          <button id="btnCareer" class="btn">CAREER</button>
+          <button id="btnMulti" class="btn">MULTIPLAYER</button>
+          <button id="btnGarage" class="btn">GARAGE</button>
+          <button id="btnSettings" class="btn">SETTINGS</button>
+          <button id="btnCredits" class="btn subtle">CREDITS</button>
+        </nav>
+        <div class="menuFoot">
+          <span id="mainStatus">Loading circuits…</span>
+          <span class="dim">v2.0 · Three.js · WebAudio</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ QUICK RACE SETUP ============ -->
+    <div id="scr-quick" class="screen hidden">
+      <div class="panel wide">
+        <header class="panelHead">
+          <button class="btn back" data-back="main">‹ BACK</button>
+          <h2>QUICK RACE</h2>
+        </header>
+
+        <h3 class="sectTitle">CIRCUIT</h3>
+        <div id="trackGrid" class="trackGrid"></div>
+
+        <div class="setupRow">
+          <div class="setupCol">
+            <h3 class="sectTitle">RACE DISTANCE</h3>
+            <div class="chipGroup" id="lapsChips">
+              <button class="chip" data-v="3">3 LAPS</button>
+              <button class="chip sel" data-v="5">5 LAPS</button>
+              <button class="chip" data-v="10">10 LAPS</button>
+              <button class="chip" data-v="20">20 LAPS</button>
+            </div>
+            <h3 class="sectTitle">OPPONENTS</h3>
+            <div class="chipGroup" id="aiChips">
+              <button class="chip" data-v="5">5</button>
+              <button class="chip" data-v="11">11</button>
+              <button class="chip sel" data-v="19">19 (full grid)</button>
+            </div>
+          </div>
+          <div class="setupCol">
+            <h3 class="sectTitle">DIFFICULTY</h3>
+            <div class="chipGroup" id="diffChips">
+              <button class="chip" data-v="rookie">ROOKIE</button>
+              <button class="chip sel" data-v="pro">PRO</button>
+              <button class="chip" data-v="legend">LEGEND</button>
+            </div>
+            <h3 class="sectTitle">START POSITION</h3>
+            <div class="chipGroup" id="gridChips">
+              <button class="chip sel" data-v="pole">POLE</button>
+              <button class="chip" data-v="mid">MIDFIELD</button>
+              <button class="chip" data-v="back">BACK</button>
+            </div>
+          </div>
+          <div class="setupCol">
+            <h3 class="sectTitle">WEATHER</h3>
+            <div class="chipGroup" id="weatherChips">
+              <button class="chip" data-v="clear">CLEAR</button>
+              <button class="chip" data-v="cloudy">CLOUDY</button>
+              <button class="chip" data-v="lightRain">RAIN</button>
+              <button class="chip" data-v="heavyRain">STORM</button>
+            </div>
+            <h3 class="sectTitle">TIME OF DAY</h3>
+            <div class="chipGroup" id="todChips">
+              <button class="chip sel" data-v="day">DAY</button>
+              <button class="chip" data-v="dusk">DUSK</button>
+              <button class="chip" data-v="night">NIGHT</button>
+            </div>
+            <label class="checkRow"><input type="checkbox" id="qualCheck" /> Include qualifying</label>
+          </div>
+        </div>
+
+        <div class="rowGap">
+          <button id="btnStartQuick" class="btn primary big">START RACE</button>
+          <button id="btnPractice" class="btn big">FREE PRACTICE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ CAREER ============ -->
+    <div id="scr-career" class="screen hidden">
+      <div class="panel wide">
+        <header class="panelHead">
+          <button class="btn back" data-back="main">‹ BACK</button>
+          <h2>CAREER</h2>
+        </header>
+        <div id="careerBody">
+          <p class="dim">No season in progress.</p>
+        </div>
+        <div class="rowGap">
+          <button id="btnNewCareer" class="btn primary">NEW SEASON (4 GPs)</button>
+          <button id="btnNextCareer" class="btn hidden">NEXT RACE ›</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ MULTIPLAYER ============ -->
+    <div id="scr-mp" class="screen hidden">
+      <!-- connection panel -->
+      <div id="mpConnect" class="panel">
+        <header class="panelHead">
+          <button class="btn back" data-back="main">‹ BACK</button>
+          <h2>MULTIPLAYER</h2>
+        </header>
+        <p class="tagline">Create a room, share the code, race up to 12 friends. AI backfill optional.</p>
+        <label for="mpName">Driver name</label>
+        <input id="mpName" maxlength="16" placeholder="Your name" autocomplete="off" />
+        <button id="btnCreateRoom" class="btn primary">CREATE RACE</button>
+        <div class="joinRow">
+          <input id="mpCode" maxlength="4" placeholder="CODE" autocomplete="off" />
+          <button id="btnJoinRoom" class="btn">JOIN</button>
+        </div>
+        <p id="mpError" class="error"></p>
+      </div>
+      <!-- lobby panel -->
+      <div id="mpLobby" class="panel wide hidden">
+        <header class="panelHead">
+          <button class="btn back" id="btnLeaveRoom">‹ LEAVE</button>
+          <h2>LOBBY</h2>
+        </header>
+        <p class="tagline">Room code</p>
+        <div id="roomCode" class="roomCode">----</div>
+        <ul id="playerList" class="playerList"></ul>
+
+        <h3 class="sectTitle">CIRCUIT</h3>
+        <div id="mpTrackGrid" class="trackGrid"></div>
+
+        <div class="setupRow">
+          <div class="setupCol">
+            <h3 class="sectTitle">LAPS</h3>
+            <div class="chipGroup" id="mpLapChips">
+              <button class="chip" data-v="3">3</button>
+              <button class="chip sel" data-v="5">5</button>
+              <button class="chip" data-v="10">10</button>
+            </div>
+            <h3 class="sectTitle">AI BACKFILL</h3>
+            <div class="chipGroup" id="mpAiChips">
+              <button class="chip sel" data-v="0">OFF</button>
+              <button class="chip" data-v="6">6</button>
+              <button class="chip" data-v="12">12</button>
+            </div>
+          </div>
+          <div class="setupCol">
+            <h3 class="sectTitle">WEATHER</h3>
+            <div class="chipGroup" id="mpWeatherChips">
+              <button class="chip sel" data-v="clear">CLEAR</button>
+              <button class="chip" data-v="cloudy">CLOUDY</button>
+              <button class="chip" data-v="lightRain">RAIN</button>
+              <button class="chip" data-v="heavyRain">STORM</button>
+            </div>
+          </div>
+        </div>
+
+        <button id="btnStartMP" class="btn primary big hidden">START RACE</button>
+        <p id="mpWaiting" class="tagline hidden">Waiting for the host…</p>
+      </div>
+    </div>
+
+    <!-- ============ GARAGE ============ -->
+    <div id="scr-garage" class="screen hidden">
+      <div class="garageUI">
+        <header class="panelHead garageHead">
+          <button class="btn back" data-back="main">‹ BACK</button>
+          <h2>GARAGE</h2>
+        </header>
+        <div class="garageSide">
+          <h3 class="sectTitle">TEAM COLOUR</h3>
+          <div id="teamSwatches" class="swatches"></div>
+          <h3 class="sectTitle">CAR NUMBER</h3>
+          <div class="numRow">
+            <button id="numMinus" class="btn small">−</button>
+            <span id="numValue">27</span>
+            <button id="numPlus" class="btn small">+</button>
+          </div>
+          <h3 class="sectTitle">CAR MODEL</h3>
+          <div id="modelList" class="modelList"></div>
+          <p class="dim small">Drop Tripo/AI-generated GLB files into <code>public/assets/cars/</code> and list them in <code>manifest.json</code> — wheels are auto-detected.</p>
+          <p class="dim small">Drag to rotate · scroll to zoom</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ SETTINGS ============ -->
+    <div id="scr-settings" class="screen hidden">
+      <div class="panel">
+        <header class="panelHead">
+          <button class="btn back" data-back="main">‹ BACK</button>
+          <h2>SETTINGS</h2>
+        </header>
+        <h3 class="sectTitle">GRAPHICS</h3>
+        <div class="chipGroup" id="gfxChips">
+          <button class="chip" data-v="low">LOW</button>
+          <button class="chip" data-v="medium">MEDIUM</button>
+          <button class="chip sel" data-v="high">HIGH</button>
+          <button class="chip" data-v="ultra">ULTRA</button>
+        </div>
+        <h3 class="sectTitle">VOLUME</h3>
+        <div class="sliderRow"><label>Master</label><input type="range" id="volMaster" min="0" max="1" step="0.05" /></div>
+        <div class="sliderRow"><label>Engine</label><input type="range" id="volEngine" min="0" max="1" step="0.05" /></div>
+        <div class="sliderRow"><label>Ambient</label><input type="range" id="volAmbient" min="0" max="1" step="0.05" /></div>
+        <h3 class="sectTitle">DRIVING ASSISTS</h3>
+        <label class="checkRow"><input type="checkbox" id="asmTC" /> Traction control</label>
+        <label class="checkRow"><input type="checkbox" id="asmABS" /> ABS</label>
+        <label class="checkRow"><input type="checkbox" id="asmStab" /> Stability control</label>
+        <label class="checkRow"><input type="checkbox" id="asmPit" /> Pit lane assist (auto steering + limiter)</label>
+        <label class="checkRow"><input type="checkbox" id="chkShake" /> Camera shake</label>
+        <h3 class="sectTitle">CONTROLS</h3>
+        <p class="dim small">W/↑ throttle · S/↓ brake · A/D steer · Space handbrake · C camera · P pit · R reset · 1-4 tyre compound · Esc pause · M mute</p>
+      </div>
+    </div>
+
+    <!-- ============ CREDITS ============ -->
+    <div id="scr-credits" class="screen hidden">
+      <div class="panel">
+        <header class="panelHead">
+          <button class="btn back" data-back="main">‹ BACK</button>
+          <h2>CREDITS</h2>
+        </header>
+        <div class="creditsBody">
+          <p><b>Monoposto Racing</b> — a browser Formula racing game.</p>
+          <p>Engine, physics, AI, UI &amp; audio synthesis built with Three.js, WebAudio and plain JavaScript. Cars &amp; trackside props modelled in Blender.</p>
+          <p>Circuit geometry © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL), fetched &amp; regenerated at true scale.</p>
+          <p class="dim">All team &amp; driver names are fictional. No affiliated with any motorsport series.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ HUD ============ -->
+    <div id="hud" class="hidden">
+      <!-- top bar -->
+      <div id="hudTop">
+        <span id="hudPos" class="hudChip">P–</span>
+        <span id="hudLap" class="hudChip">LAP –/–</span>
+        <span id="hudTrack" class="hudChip dim">–</span>
+        <span id="hudTime" class="hudChip">0:00.0</span>
+      </div>
+
+      <!-- timing tower -->
+      <div id="hudTower" class="hudPanel"></div>
+
+      <!-- sector / last lap -->
+      <div id="hudTiming" class="hudPanel hidden">
+        <div id="hudLastLap"></div>
+        <div id="hudSector"></div>
+        <div id="hudBest"></div>
+      </div>
+
+      <!-- minimap + flags -->
+      <div id="hudMapWrap">
+        <canvas id="hudMinimap" width="180" height="180"></canvas>
+        <div id="hudFlags"></div>
+      </div>
+
+      <!-- driver widgets: speed / gear / rpm -->
+      <div id="hudDrive">
+        <div id="hudShiftLights"></div>
+        <div id="hudSpeed">0<small>km/h</small></div>
+        <div id="hudGear">N</div>
+        <div id="hudDrs" class="hidden">DRS</div>
+        <div id="hudRpmBar"><div id="hudRpmFill"></div></div>
+      </div>
+
+      <!-- tyres + damage -->
+      <div id="hudCarState">
+        <div id="hudTyres">
+          <div class="tyre" id="tyreFL"><span></span></div>
+          <div class="tyre" id="tyreFR"><span></span></div>
+          <div class="tyre" id="tyreRL"><span></span></div>
+          <div class="tyre" id="tyreRR"><span></span></div>
+        </div>
+        <div id="hudDamage"><div id="hudDamageFill"></div></div>
+        <div id="hudCompound"></div>
+      </div>
+
+      <!-- pit strip -->
+      <div id="hudPit" class="hidden">
+        <span id="hudPitText">PIT — press P to box · 1/2/3/4 compound</span>
+      </div>
+
+      <!-- centre messages -->
+      <div id="hudCountdown" class="hidden"></div>
+      <div id="hudFlagBanner" class="hidden"></div>
+      <div id="hudMessages"></div>
+    </div>
+
+    <!-- ============ RESULTS ============ -->
+    <div id="scr-results" class="screen hidden">
+      <div class="panel wide">
+        <header class="panelHead">
+          <h2 id="resultsTitle">RACE RESULTS</h2>
+        </header>
+        <div id="resultsSummary" class="resultsSummary"></div>
+        <ol id="resultsList" class="resultsList"></ol>
+        <div class="rowGap">
+          <button id="btnResultsNext" class="btn primary hidden">CONTINUE ›</button>
+          <button id="btnResultsAgain" class="btn hidden">RACE AGAIN</button>
+          <button id="btnResultsMenu" class="btn">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ PAUSE ============ -->
+    <div id="scr-pause" class="screen hidden">
+      <div class="panel">
+        <h2>PAUSED</h2>
+        <button id="btnResume" class="btn primary">RESUME</button>
+        <button id="btnRestart" class="btn">RESTART</button>
+        <button id="btnPauseSettings" class="btn">SETTINGS</button>
+        <button id="btnQuit" class="btn subtle">QUIT TO MENU</button>
+      </div>
+    </div>
+
+    <!-- ============ DISCONNECT ============ -->
+    <div id="scr-disconnect" class="screen hidden">
+      <div class="panel">
+        <h2>CONNECTION LOST</h2>
+        <p class="tagline" id="disconnectText">The server dropped you.</p>
+        <button id="btnReconnect" class="btn primary">RECONNECT</button>
+        <button id="btnDisconnMenu" class="btn subtle">MAIN MENU</button>
+      </div>
+    </div>
+
+    <!-- ============ TOUCH ============ -->
+    <div id="touch" class="hidden">
+      <div class="touchLeft">
+        <button data-key="left">◀</button>
+        <button data-key="right">▶</button>
+      </div>
+      <div class="touchMid">
+        <button data-key="pit" class="small">PIT</button>
+        <button data-key="camera" class="small">CAM</button>
+      </div>
+      <div class="touchRight">
+        <button data-key="brake">🛑</button>
+        <button data-key="throttle">⛽</button>
+      </div>
+    </div>
+
+    <!-- toast feed -->
+    <div id="toasts"></div>
   </div>
 
-  <!-- Lobby -->
-  <div id="lobby" class="overlay hidden">
-    <div class="panel wide">
-      <h2>Lobby</h2>
-      <p class="tagline">Share this code with your friends:</p>
-      <div id="roomCode" class="roomCode">----</div>
-      <ul id="playerList" class="playerList"></ul>
-      <h3>Pick a Grand Prix <span class="tagline">(2026 calendar)</span></h3>
-      <div id="trackPicker" class="trackPicker"></div>
-      <button id="startBtn" class="btn primary hidden">Start race</button>
-      <p id="waitingHost" class="tagline hidden">Waiting for the host to start…</p>
-      <button id="leaveBtn" class="btn subtle">Leave</button>
-    </div>
-  </div>
-
-  <!-- HUD -->
-  <div id="hud" class="hidden">
-    <div id="hudTop">
-      <span id="hudTrack">🏁</span>
-      <span id="hudLap">LAP 1/3</span>
-      <span id="hudPos">POS 1/-</span>
-    </div>
-    <div id="hudSpeed">0 <small>km/h</small></div>
-    <div id="countdown" class="hidden"></div>
-    <div id="finishedNote" class="hidden">🏁 FINISHED! Waiting for others…</div>
-  </div>
-
-  <!-- Results -->
-  <div id="results" class="overlay hidden">
-    <div class="panel">
-      <h2>🏆 Race results</h2>
-      <ol id="resultsList" class="resultsList"></ol>
-      <button id="againBtn" class="btn primary hidden">Back to lobby</button>
-      <p id="resultsWaiting" class="tagline hidden">Waiting for the host…</p>
-    </div>
-  </div>
-
-  <!-- Disconnect -->
-  <div id="disconnect" class="overlay hidden">
-    <div class="panel">
-      <h2>Connection lost</h2>
-      <p class="tagline">Click to reconnect.</p>
-      <button id="reconnectBtn" class="btn primary">Reconnect</button>
-    </div>
-  </div>
-
-  <!-- Touch controls -->
-  <div id="touch" class="hidden">
-    <div class="touchLeft">
-      <button data-key="left">◀</button>
-      <button data-key="right">▶</button>
-    </div>
-    <div class="touchRight">
-      <button data-key="brake">🛑</button>
-      <button data-key="throttle">⛽</button>
-    </div>
-  </div>
-
-  <script type="module" src="/game.js"></script>
+  <script type="module" src="/src/main.js"></script>
 </body>
 </html>

@@ -5,7 +5,10 @@
   "description": "Browser-based 3D multiplayer open-wheel racing game",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node scripts/test-physics.mjs && node scripts/test-track-ai.mjs && node scripts/smoke.js",
+    "test:server": "node scripts/smoke.js",
+    "tracks": "node scripts/fetch-tracks.js"
   },
   "dependencies": {
     "express": "^4.19.2",

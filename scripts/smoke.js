@@ -1,4 +1,5 @@
-// Smoke test: two clients create/join a room, race, finish, get results.
+// Smoke test: two clients create/join a room, configure, race, finish,
+// get results, and exercise rejoin + AI-fill seed broadcast.
 const WebSocket = require('ws');
 
 const URL = process.env.URL || 'ws://localhost:3000';
@@ -41,6 +42,7 @@ function client(name) {
   await b.waitFor('joined');
   const lobbyB = await b.waitFor('lobby');
   check('join room, 2 players', lobbyB.players.length === 2);
+  check('lobby carries config', lobbyB.config && typeof lobbyB.config.laps === 'number');
 
   // non-host cannot start
   b.send({ type: 'start' });
@@ -48,22 +50,32 @@ function client(name) {
   try { await b.waitFor('countdown', 700); rejected = false; } catch { /* timeout = correctly rejected */ }
   check('non-host start rejected', rejected);
 
+  // host config: laps + weather + AI fill broadcast to everyone
+  a.send({ type: 'setConfig', laps: 5, weather: 'lightRain', aiFill: 4 });
+  await new Promise(r => setTimeout(r, 400));
+  const cfgLobby = [...b.inbox].reverse().find(m => m.type === 'lobby' && m.config && m.config.laps === 5);
+  check('host setConfig broadcasts', !!cfgLobby && cfgLobby.config.weather === 'lightRain' && cfgLobby.config.aiFill === 4);
+
+  // non-host config rejected
+  b.send({ type: 'setConfig', laps: 9 });
+  await new Promise(r => setTimeout(r, 400));
+  const badCfg = [...b.inbox].reverse().find(m => m.type === 'lobby' && m.config && m.config.laps === 9);
+  check('non-host setConfig ignored', !badCfg);
+
   // track selection: host picks, everyone sees it; non-host cannot
-  b.send({ type: 'selectTrack', id: 'monza' });
-  await new Promise(r => setTimeout(r, 500));
-  let bGotTrack = a.inbox.some(m => m.type === 'lobby' && m.trackId === 'monza');
+  a.send({ type: 'selectTrack', id: 'monza' });
+  await new Promise(r => setTimeout(r, 400));
+  let bGotTrack = [...b.inbox].reverse().find(m => m.type === 'lobby' && m.config && m.config.trackId === 'monza');
+  check('host selectTrack broadcasts', !!bGotTrack);
+  b.send({ type: 'selectTrack', id: 'spa' });
+  await new Promise(r => setTimeout(r, 400));
+  bGotTrack = [...b.inbox].reverse().find(m => m.type === 'lobby' && m.config && m.config.trackId === 'spa');
   check('non-host selectTrack ignored', !bGotTrack);
 
-  a.send({ type: 'selectTrack', id: 'spa' });
-  let lobbyTrack = null;
-  const deadline = Date.now() + 5000;
-  while (Date.now() < deadline && !lobbyTrack) {
-    lobbyTrack = [...a.inbox].reverse().find(m => m.type === 'lobby' && m.trackId === 'spa');
-    if (!lobbyTrack) await new Promise(r => setTimeout(r, 100));
-  }
-  check('host selectTrack broadcasts', !!lobbyTrack);
-
+  // start: raceStart (seed + config) then countdown
   a.send({ type: 'start' });
+  const rs = await a.waitFor('raceStart');
+  check('raceStart carries seed + config', typeof rs.seed === 'string' && rs.seed.length >= 4 && rs.config.laps === 5);
   const cd = await a.waitFor('countdown');
   check('countdown starts', cd.n === 3);
   await b.waitFor('countdown');
@@ -71,33 +83,53 @@ function client(name) {
   await b.waitFor('go');
   check('go message received', true);
 
-  // state relay
-  a.send({ type: 'state', x: 1, z: 2, heading: 0.5, speed: 10, lap: 0, cp: 1 });
+  // state relay (with continuous progress field)
+  a.send({ type: 'state', x: 1, z: 2, heading: 0.5, speed: 10, lap: 0, cp: 1, pr: 0.25 });
   const relayed = await b.waitFor('state');
-  check('state relayed to other player', relayed.x === 1 && relayed.cp === 1);
+  check('state relayed to other player', relayed.x === 1 && relayed.cp === 1 && relayed.pr === 0.25);
 
   // standings
-  a.send({ type: 'state', x: 1, z: 2, heading: 0.5, speed: 10, lap: 1, cp: 5 });
+  a.send({ type: 'state', x: 1, z: 2, heading: 0.5, speed: 10, lap: 1, cp: 5, pr: 1.2 });
   await new Promise(r => setTimeout(r, 1300));
   const st = a.inbox.filter(m => m.type === 'standings').pop();
   check('standings broadcast', !!st && st.order.length === 2);
 
-  // both finish -> raceOver
-  a.send({ type: 'state', x: 0, z: 0, heading: 0, speed: 5, lap: 3, cp: 0 });
+  // --- rejoin flow: Bob drops, reconnects into the same slot
+  const bobId = b.inbox.find(m => m.type === 'joined').id;
+  b.ws.close();
+  await new Promise(r => setTimeout(r, 300));
+  const left = a.inbox.find(m => m.type === 'playerLeft' && m.id === bobId);
+  check('playerLeft on disconnect', !!left);
+
+  const b2 = await client('Bob');
+  b2.send({ type: 'rejoin', code: joined.code, id: bobId, name: 'Bob' });
+  const rejoined = await b2.waitFor('joined');
+  check('rejoin restores slot', rejoined.rejoin === true && rejoined.id === bobId);
+  const rejoinLobby = await b2.waitFor('lobby');
+  check('rejoin broadcasts lobby', rejoinLobby.players.length === 2);
+
+  // both finish -> raceOver (config.laps = 5)
+  a.send({ type: 'state', x: 0, z: 0, heading: 0, speed: 5, lap: 5, cp: 0, pr: 5 });
   const fin = await a.waitFor('playerFinished');
-  check('finish detected', fin.order === 1);
-  b.send({ type: 'state', x: 0, z: 0, heading: 0, speed: 5, lap: 3, cp: 0 });
+  check('finish detected at config laps', fin.order === 1);
+  b2.send({ type: 'state', x: 0, z: 0, heading: 0, speed: 5, lap: 5, cp: 0, pr: 5 });
   const over = await a.waitFor('raceOver');
   check('raceOver when all finished', over.standings.length === 2);
 
-  // host returns to lobby
+  // host returns to lobby (wait for a lobby message that actually reflects
+  // the reset — earlier lobby snapshots are still in the inbox)
   a.send({ type: 'toLobby' });
   await a.waitFor('backToLobby');
-  const lobby2 = await b.waitFor('lobby');
-  check('back to lobby resets', lobby2.phase === 'lobby');
+  const deadline = Date.now() + 5000;
+  let lobby2 = null;
+  while (Date.now() < deadline && !lobby2) {
+    lobby2 = [...b2.inbox].reverse().find(m => m.type === 'lobby' && m.phase === 'lobby');
+    if (!lobby2) await new Promise(r => setTimeout(r, 100));
+  }
+  check('back to lobby resets', !!lobby2 && lobby2.phase === 'lobby');
 
   a.ws.close();
-  b.ws.close();
+  b2.ws.close();
 
   const failed = results.filter(r => !r.ok);
   console.log(failed.length === 0 ? '\nALL TESTS PASSED' : `\n${failed.length} TEST(S) FAILED`);

@@ -8,9 +8,14 @@
 const fs = require('fs');
 const path = require('path');
 
+// overpass-api.de family first (same data, three hostnames spread the load).
+// kumi.systems & private.coffee have had broken osm3s replicas (empty/error
+// responses) — kept as last resorts in case they recover.
 const ENDPOINTS = [
-  'https://overpass.kumi.systems/api/interpreter',
   'https://overpass-api.de/api/interpreter',
+  'https://lz4.overpass-api.de/api/interpreter',
+  'https://z.overpass-api.de/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter',
   'https://overpass.private.coffee/api/interpreter',
 ];
 
@@ -48,6 +53,15 @@ const HAND_DRAWN = {
     [500, -820], [250, -900], [-100, -950], [-450, -850], [-600, -600],
     [-550, -350], [-650, -150], [-450, 20], [-150, 60],
   ],
+  // Albert Park: no highway=raceway ways in OSM (verified 2026-12-17).
+  // Long start straight, tight east-end complex, lake-side sweepers, chicane.
+  // Point order starts mid-straight so the grid/gantry sit on the straight.
+  albertpark: [
+    [-600, 110], [420, 50], [900, 170], [1180, 470],
+    [1020, 800], [640, 990], [150, 1040], [-330, 980],
+    [-540, 820], [-720, 880], [-900, 720], [-1120, 560],
+    [-1230, 340], [-1050, 150],
+  ],
 };
 
 const SAMPLE_SPACING = 5; // meters between centerline samples
@@ -74,26 +88,30 @@ async function overpass(query) {
       return JSON.parse(text);
     } catch (e) {
       lastErr = e;
-      console.log(`    (retry on ${ep.split('/')[2]}: ${e.message.slice(0, 60)})`);
-      await sleep(6000);
+      // exponential backoff: overpass-api.de returns 502 "at capacity" and asks for it
+      const backoff = Math.min(90000, 6000 * 2 ** attempt);
+      console.log(`    (retry on ${ep.split('/')[2]} in ${Math.round(backoff / 1000)}s: ${e.message.slice(0, 60)})`);
+      await sleep(backoff);
     }
   }
   throw lastErr;
 }
 
-async function fetchCircuitWays(c) {
+// Two queries per circuit: named match first, then any raceway in the bbox.
+// Named-only is not enough: some circuits are mapped in a local script (Suzuka:
+// romaji regex only hits a neighbouring karting track) or split across ways
+// where just one carries the name (Miami). The broad query is only fired when
+// the named set fails to stitch a plausible loop.
+async function fetchCircuitWaySets(c) {
   const { lat, lon, d, keywords } = c;
   const bb = `${lat - d},${lon - d},${lat + d},${lon + d}`;
-  const named = `[out:json][timeout:90];way["highway"="raceway"]["name"~"${keywords}",i](${bb});out geom;`;
-  let data = await overpass(named);
-  let ways = data.elements.filter(e => e.geometry && e.geometry.length > 1);
-  if (ways.length === 0) {
-    console.log(`    (no named match, trying any raceway in bbox…)`);
-    const any = `[out:json][timeout:90];way["highway"="raceway"](${bb});out geom;`;
-    data = await overpass(any);
-    ways = data.elements.filter(e => e.geometry && e.geometry.length > 1);
-  }
-  return ways;
+  const run = async (q) => {
+    const data = await overpass(q);
+    return data.elements.filter(e => e.geometry && e.geometry.length > 1);
+  };
+  const named = await run(`[out:json][timeout:90];way["highway"="raceway"]["name"~"${keywords}",i](${bb});out geom;`);
+  const fetchAny = () => run(`[out:json][timeout:90];way["highway"="raceway"](${bb});out geom;`);
+  return { named, fetchAny };
 }
 
 // ------------------------------------------------------------
@@ -273,22 +291,44 @@ function centerAndRound(points) {
   return points.map(([x, z]) => [Math.round((x - cx) * 10) / 10, Math.round((z - cz) * 10) / 10]);
 }
 
+// Build a game-ready track entry from a hand-drawn control-point loop
+function buildHandDrawn(c) {
+  const r = resample(HAND_DRAWN[c.id].map(([x, z]) => [x, z]), SAMPLE_SPACING);
+  return {
+    id: c.id, gp: c.gp, flag: c.flag, name: c.name,
+    lengthM: Math.round(r.length),
+    theme: c.theme,
+    source: 'hand-drawn (approximation)',
+    points: centerAndRound(smooth(r.points)),
+  };
+}
+
 (async () => {
   const dest = path.join(__dirname, '..', 'public', 'tracks.json');
 
-  // merge with previously successful OSM tracks
+  // merge with the previous file: OSM tracks are kept as-is; hand-drawn tracks
+  // are retried against OSM every run but never lost if the fetch fails again
   const kept = new Map();
   if (!FORCE) {
     try {
       const prev = JSON.parse(fs.readFileSync(dest, 'utf8'));
-      for (const t of prev.tracks || []) {
-        if (t.source && t.source.startsWith('osm')) kept.set(t.id, t);
-      }
-      if (kept.size) console.log(`Keeping ${kept.size} previously fetched track(s): ${[...kept.keys()].join(', ')}`);
+      for (const t of prev.tracks || []) kept.set(t.id, t);
+      if (kept.size) console.log(`Previous file has ${kept.size} track(s): ${[...kept.keys()].join(', ')}`);
     } catch { /* no previous file */ }
   }
 
   const tracks = [];
+  // Seed the output with everything from the previous file up front: an
+  // interrupted run must never lose tracks it hasn't reached yet. OSM entries
+  // are final; hand-drawn ones stay as fallback while we retry OSM for them.
+  for (const c of CIRCUITS) {
+    const prev = kept.get(c.id);
+    if (prev) tracks.push(prev);
+  }
+  const replaceTrack = (t) => {
+    const i = tracks.findIndex(x => x.id === t.id);
+    if (i >= 0) tracks[i] = t; else tracks.push(t);
+  };
   const failed = [];
 
   // Write incrementally after every circuit so an interrupted run keeps its progress
@@ -303,46 +343,65 @@ function centerAndRound(points) {
   };
 
   for (const c of CIRCUITS) {
-    if (kept.has(c.id)) {
-      tracks.push(kept.get(c.id));
-      console.log(`${c.flag} ${c.name}… kept from previous run (${kept.get(c.id).lengthM} m)`);
+    const prev = kept.get(c.id);
+    if (prev && prev.source && prev.source.startsWith('osm')) {
+      console.log(`${c.flag} ${c.name}… kept from previous run (${prev.lengthM} m)`);
       continue;
     }
     process.stdout.write(`${c.flag} ${c.name}… `);
     try {
-      let points = null, length = 0, source = 'osm';
-
       if (c.handDrawn && HAND_DRAWN[c.id]) {
-        points = HAND_DRAWN[c.id].map(([x, z]) => [x, z]);
-        const r = resample(points, SAMPLE_SPACING);
-        points = smooth(r.points);
-        length = r.length;
-        source = 'hand-drawn (approximation)';
-      } else {
-        const ways = await fetchCircuitWays(c);
-        if (ways.length === 0) throw new Error('no raceway ways found');
-        const loopKeys = stitchWays(ways);
-        if (!loopKeys) throw new Error('stitching failed');
-        const loopM = metersFromKeys(loopKeys, c.lat, c.lon);
-        const r = resample(loopM, SAMPLE_SPACING);
-        if (r.length < 1500) throw new Error(`suspiciously short loop (${Math.round(r.length)} m)`);
-        points = smooth(r.points);
-        length = r.length;
+        const t = buildHandDrawn(c);
+        replaceTrack(t);
+        console.log(`OK  ${t.points.length} pts, ${t.lengthM} m  [${t.source}]`);
+        writeOut();
+        continue;
       }
 
-      points = centerAndRound(points);
-      console.log(`OK  ${points.length} pts, ${Math.round(length)} m  [${source}]`);
-      tracks.push({
-        id: c.id, gp: c.gp, flag: c.flag, name: c.name,
-        lengthM: Math.round(length),
-        theme: c.theme,
-        source,
-        points,
-      });
+      // stitch the named way set first; if it doesn't yield a plausible loop,
+      // retry with every raceway way in the bbox (handles local-script names
+      // and circuits where only one segment carries the name)
+      const tryWays = (ways, label) => {
+        if (!ways.length) return null;
+        const loopKeys = stitchWays(ways);
+        if (!loopKeys) return null;
+        const r = resample(metersFromKeys(loopKeys, c.lat, c.lon), SAMPLE_SPACING);
+        if (r.length < 1500) return null;
+        process.stdout.write(`(${label}: ${ways.length} ways, ${Math.round(r.length)} m) `);
+        return {
+          id: c.id, gp: c.gp, flag: c.flag, name: c.name,
+          lengthM: Math.round(r.length),
+          theme: c.theme,
+          source: 'osm',
+          points: centerAndRound(smooth(r.points)),
+        };
+      };
+      const { named, fetchAny } = await fetchCircuitWaySets(c);
+      let t = tryWays(named, 'named');
+      if (!t) {
+        const any = await fetchAny();
+        if (!named.length && !any.length) throw new Error('no raceway ways found in OSM');
+        t = tryWays(any, 'any-raceway');
+        if (!t) throw new Error('could not stitch a plausible loop (>= 1500 m)');
+      }
+      replaceTrack(t);
+      console.log(`OK  ${t.points.length} pts  [osm]`);
       writeOut();
     } catch (err) {
-      console.log(`FAILED: ${err.message}`);
-      failed.push({ id: c.id, name: c.name, error: err.message });
+      // OSM missing or unreachable: a seeded hand-drawn entry (if any) stays;
+      // otherwise build one now so the circuit is never dropped from the game
+      const hasHandPrev = prev && prev.source && prev.source.startsWith('hand');
+      if (!hasHandPrev && HAND_DRAWN[c.id]) {
+        const t = buildHandDrawn(c);
+        replaceTrack(t);
+        console.log(`FAILED (${err.message}) — using hand-drawn fallback (${t.lengthM} m)`);
+        writeOut();
+      } else if (!hasHandPrev) {
+        console.log(`FAILED: ${err.message}`);
+        failed.push({ id: c.id, name: c.name, error: err.message });
+      } else {
+        console.log(`FAILED (${err.message}) — keeping hand-drawn entry (${prev.lengthM} m)`);
+      }
     }
     await sleep(4000); // be polite to Overpass
   }
