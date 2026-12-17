@@ -27,6 +27,17 @@ Each circuit gets a themed environment: forests (Monza, Spa, Suzuka…), city sk
 circuits (Monaco, Baku, Vegas, Marina Bay — with night modes), desert/rock (COTA, Lusail) and
 dunes (Zandvoort, Yas Marina).
 
+## Cars
+
+A low-poly F1 car modeled in Blender (`scripts/blender/build-f1-car.py`, ~1.1k triangles,
+5 materials), exported to `public/assets/f1-car.glb`. The white `Body` material is tinted per
+player color at runtime and the wheels spin with speed. If the GLB ever fails to load, the game
+falls back to procedural box cars. Rebuild after editing the script:
+
+```powershell
+& 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe' -b --python scripts\blender\build-f1-car.py
+```
+
 ## Tech
 
 - **Client:** Three.js (WebGL), custom arcade physics, chase camera, touch controls

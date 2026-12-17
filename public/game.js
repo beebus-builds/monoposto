@@ -11,6 +11,7 @@ const ACCEL = 34;
 const BRAKE = 52;
 const REVERSE_ACCEL = 18;
 const MAX_REVERSE = -14;
+const WHEEL_R = 0.37;            // meters, wheel radius of the GLB car model
 const TOTAL_LAPS_FALLBACK = 3;
 
 // Fallback demo circuit if tracks.json is unavailable
@@ -348,7 +349,48 @@ function buildWorld() {
 // ============================================================
 // Cars
 // ============================================================
+let carTemplate = null;   // GLB car template; null → procedural fallback cars
+
+async function loadCarModel() {
+  try {
+    const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+    const gltf = await new GLTFLoader().loadAsync('assets/f1-car.glb');
+    carTemplate = gltf.scene;
+  } catch (err) {
+    console.warn('f1-car.glb unavailable, using procedural cars', err);
+    carTemplate = null;
+  }
+}
+
+function collectWheels(root) {
+  const wheels = [];
+  root.traverse((o) => { if (o.name.startsWith('Wheel_')) wheels.push(o); });
+  return wheels;
+}
+
+function spinWheels(mesh, dt, speed) {
+  const wheels = mesh && mesh.userData && mesh.userData.wheels;
+  if (!wheels) return;
+  const d = (speed / WHEEL_R) * dt;
+  for (const w of wheels) w.rotation.x += d;
+}
+
 function makeCarMesh(color) {
+  if (carTemplate) {
+    const g = carTemplate.clone(true);
+    g.traverse((o) => {
+      if (o.isMesh && o.material && o.material.name === 'Body') {
+        o.material = o.material.clone();
+        o.material.color.set(color);
+      }
+    });
+    g.userData.wheels = collectWheels(g);
+    return g;
+  }
+  return makeProceduralCar(color);
+}
+
+function makeProceduralCar(color) {
   const g = new THREE.Group();
   const bodyMat = new THREE.MeshLambertMaterial({ color });
   const darkMat = new THREE.MeshLambertMaterial({ color: 0x1c1c1c });
@@ -540,7 +582,7 @@ function handleServer(msg) {
     case 'state': {
       const rc = remoteCars.get(msg.id);
       if (!rc) break;
-      rc.tx = msg.x; rc.tz = msg.z; rc.theading = msg.heading;
+      rc.tx = msg.x; rc.tz = msg.z; rc.theading = msg.heading; rc.speed = msg.speed;
       break;
     }
 
@@ -823,7 +865,7 @@ function ensureRemoteCar(p) {
   const tag = makeTag(p.name, p.color);
   mesh.add(tag);
   scene.add(mesh);
-  const rc = { mesh, tag, x: 0, z: 0, heading: 0, tx: 0, tz: 0, theading: 0, name: p.name, color: p.color };
+  const rc = { mesh, tag, x: 0, z: 0, heading: 0, tx: 0, tz: 0, theading: 0, speed: 0, name: p.name, color: p.color };
   remoteCars.set(p.id, rc);
   return rc;
 }
@@ -903,6 +945,7 @@ function updateLocalCar(dt) {
   if (localMesh) {
     localMesh.position.set(car.x, 0, car.z);
     localMesh.rotation.y = car.heading;
+    spinWheels(localMesh, dt, car.speed);
   }
   updateCamera(dt, fx, fz);
 
@@ -954,6 +997,7 @@ function updateRemoteCars(dt) {
     rc.heading = lerpAngle(rc.heading, rc.theading, k);
     rc.mesh.position.set(rc.x, 0, rc.z);
     rc.mesh.rotation.y = rc.heading;
+    spinWheels(rc.mesh, dt, rc.speed || 0);
   }
 }
 
@@ -979,7 +1023,7 @@ async function loadTracks() {
 }
 
 (async () => {
-  await loadTracks();
+  await Promise.all([loadTracks(), loadCarModel()]);
   buildTrack(TRACKS.find(t => t.id === currentTrackId()) || TRACKS[0]);
   buildWorld();
 })();
