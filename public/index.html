@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Monoposto Racing — multiplayer in your browser</title>
+  <link rel="stylesheet" href="/style.css" />
+  <script type="importmap">
+    { "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+  </script>
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <!-- Main menu -->
+  <div id="menu" class="overlay">
+    <div class="panel">
+      <h1>🏁 MONOPOSTO <span>RACING</span></h1>
+      <p class="tagline">3D open-wheel multiplayer. Share a code, race your friends.</p>
+      <label for="nameInput">Your name</label>
+      <input id="nameInput" maxlength="16" placeholder="Player" autocomplete="off" />
+      <button id="createBtn" class="btn primary">Create race</button>
+      <div class="joinRow">
+        <input id="codeInput" maxlength="4" placeholder="CODE" autocomplete="off" />
+        <button id="joinBtn" class="btn">Join</button>
+      </div>
+      <p id="menuError" class="error"></p>
+      <p class="help">Drive: <b>W A S D</b> or arrow keys · <b>Space</b> = brake</p>
+    </div>
+  </div>
+
+  <!-- Lobby -->
+  <div id="lobby" class="overlay hidden">
+    <div class="panel">
+      <h2>Lobby</h2>
+      <p class="tagline">Share this code with your friends:</p>
+      <div id="roomCode" class="roomCode">----</div>
+      <ul id="playerList" class="playerList"></ul>
+      <button id="startBtn" class="btn primary hidden">Start race</button>
+      <p id="waitingHost" class="tagline hidden">Waiting for the host to start…</p>
+      <button id="leaveBtn" class="btn subtle">Leave</button>
+    </div>
+  </div>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div id="hudTop">
+      <span id="hudLap">LAP 1/3</span>
+      <span id="hudPos">POS 1/-</span>
+    </div>
+    <div id="hudSpeed">0 <small>km/h</small></div>
+    <div id="countdown" class="hidden"></div>
+    <div id="finishedNote" class="hidden">🏁 FINISHED! Waiting for others…</div>
+  </div>
+
+  <!-- Results -->
+  <div id="results" class="overlay hidden">
+    <div class="panel">
+      <h2>🏆 Race results</h2>
+      <ol id="resultsList" class="resultsList"></ol>
+      <button id="againBtn" class="btn primary hidden">Back to lobby</button>
+      <p id="resultsWaiting" class="tagline hidden">Waiting for the host…</p>
+    </div>
+  </div>
+
+  <!-- Disconnect -->
+  <div id="disconnect" class="overlay hidden">
+    <div class="panel">
+      <h2>Connection lost</h2>
+      <p class="tagline">Click to reconnect.</p>
+      <button id="reconnectBtn" class="btn primary">Reconnect</button>
+    </div>
+  </div>
+
+  <!-- Touch controls -->
+  <div id="touch" class="hidden">
+    <div class="touchLeft">
+      <button data-key="left">◀</button>
+      <button data-key="right">▶</button>
+    </div>
+    <div class="touchRight">
+      <button data-key="brake">🛑</button>
+      <button data-key="throttle">⛽</button>
+    </div>
+  </div>
+
+  <script type="module" src="/game.js"></script>
+</body>
+</html>

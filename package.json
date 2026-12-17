@@ -1,0 +1,17 @@
+{
+  "name": "monoposto-racing",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Browser-based 3D multiplayer open-wheel racing game",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "ws": "^8.18.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
