@@ -88,6 +88,11 @@ MAT_HELM = mat('Helmet', (0.92, 0.92, 0.94), rough=0.10, coat=1.0)
 MAT_DISC = mat('Brake',  (0.13, 0.13, 0.14), rough=0.38, metal=0.75)
 MAT_RAIN = mat('RainLight', (0.45, 0.02, 0.02), rough=0.30,
                emissive=(1.0, 0.05, 0.02), emissive_str=1.6)
+# livery / tyre-markings materials (tutorial-style sidewall bands + flank stripes)
+MAT_BAND_Y = mat('BandYellow', (0.95, 0.62, 0.03), rough=0.6)
+MAT_BAND_R = mat('BandRed',    (0.78, 0.09, 0.05), rough=0.6)
+MAT_BAND_W = mat('BandWhite',  (0.88, 0.88, 0.86), rough=0.7)
+MAT_HUB    = mat('HubAccent',  (0.45, 0.78, 0.06), rough=0.35, metal=0.2)
 
 # ------------------------------------------------------------
 # Helpers
@@ -205,6 +210,25 @@ def strut(name, p0, p1, r, material, verts=10):
     return ob
 
 
+def strip(name, pts, h, material, t=0.014):
+    """Chain of thin boxes following a polyline — livery stripes that hug
+    the body flank instead of floating off it."""
+    parts = []
+    for i in range(len(pts) - 1):
+        a = Vector(pts[i])
+        b = Vector(pts[i + 1])
+        d = b - a
+        bpy.ops.mesh.primitive_cube_add(size=1, location=(a + b) / 2)
+        ob = bpy.context.active_object
+        ob.name = f'{name}_{i}'
+        ob.scale = (t, d.length * 0.5 + 0.02, h * 0.5)
+        ob.rotation_mode = 'QUATERNION'
+        ob.rotation_quaternion = d.to_track_quat('Y', 'Z')
+        ob.data.materials.append(material)
+        parts.append(ob)
+    return parts
+
+
 def bevel_all(parts, width=0.012):
     for ob in parts:
         if ob.type != 'MESH' or ob.modifiers:
@@ -281,7 +305,7 @@ loft('SharkFin', [
     ( 0.95, 0.016, 0.160, 0.620, 6.0),
     ( 1.40, 0.015, 0.140, 0.550, 6.0),
     ( 1.95, 0.013, 0.100, 0.450, 6.0),
-], MAT_BODY, segs=10)
+], MAT_DARK, segs=10)
 loft('Airbox', [
     ( 0.40, 0.100, 0.120, 0.680, 2.2),
     ( 0.55, 0.110, 0.130, 0.680, 2.2),
@@ -328,6 +352,20 @@ for sx, tag in ((-1, 'L'), (1, 'R')):
     # bargeboard ahead of the sidepod
     box(f'Bargeboard_{tag}', sx * 0.44, -0.85, 0.24, 0.02, 0.42, 0.20, MAT_DARK,
         rot=(0, 0, sx * math.radians(12)), bevel=0.006)
+
+# Flank livery stripes: thin ribbons hugging tub + sidepod outer surface,
+# running nose → pod tail like the tutorial car's side graphic
+for sx, tag in ((-1, 'L'), (1, 'R')):
+    strip(f'StripeYellow_{tag}', [
+        (sx * 0.27, -1.55, 0.40), (sx * 0.32, -1.05, 0.42), (sx * 0.37, -0.55, 0.42),
+        (sx * 0.66, -0.10, 0.40), (sx * 0.70, 0.40, 0.38), (sx * 0.67, 0.95, 0.35),
+        (sx * 0.63, 1.30, 0.32),
+    ], 0.055, MAT_BAND_Y)
+    strip(f'StripeRed_{tag}', [
+        (sx * 0.265, -1.55, 0.34), (sx * 0.315, -1.05, 0.36), (sx * 0.365, -0.55, 0.36),
+        (sx * 0.655, -0.10, 0.34), (sx * 0.695, 0.40, 0.32), (sx * 0.665, 0.95, 0.29),
+        (sx * 0.625, 1.30, 0.26),
+    ], 0.035, MAT_BAND_R)
 
 # Halo (hoop over the cockpit, squashed front-to-back) + front strut + cameras
 bpy.ops.mesh.primitive_torus_add(
@@ -537,6 +575,36 @@ def wheel(name, cx, cy, R, w):
     spokes = link(bpy.data.objects.new(name + '_Spokes', me))
     spokes.data.materials.append(MAT_RIM)
 
+    # Tutorial livery on the rolling stock: compound bands lathed onto the
+    # sloped sidewall (they hug the surface instead of floating), white
+    # concentric rings on the rim face and an accent hub cap
+    extra = []
+    for band_name, stations, bmat in (
+        ('BandA', ((0.42, 0.955), (0.60, 0.860)), MAT_BAND_Y),
+        ('BandB', ((0.62, 0.850), (0.78, 0.780)), MAT_BAND_W),
+    ):
+        prof = [(out * hw * fx, R * fr + 0.006 * R) for (fx, fr) in stations]
+        extra.append(lathe_x(name + '_' + band_name, prof, bmat, segs=28, caps=False))
+    for ring_name, rad, rmat in (('RimRingOuter', 0.45 * R, MAT_BAND_W),
+                                 ('RimRingInner', 0.32 * R, MAT_RIM)):
+        bpy.ops.mesh.primitive_torus_add(
+            major_radius=rad, minor_radius=0.012 * R,
+            major_segments=28, minor_segments=6,
+            location=(out * hw * 0.60, 0, 0), rotation=(0, math.pi / 2, 0))
+        ring = bpy.context.active_object
+        ring.name = name + '_' + ring_name
+        ring.data.materials.append(rmat)
+        for p in ring.data.polygons:
+            p.use_smooth = True
+        extra.append(ring)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=0.16 * R, depth=0.03,
+                                        location=(out * hw * 0.64, 0, 0),
+                                        rotation=(0, math.pi / 2, 0))
+    hubcap = bpy.context.active_object
+    hubcap.name = name + '_HubCap'
+    hubcap.data.materials.append(MAT_HUB)
+    extra.append(hubcap)
+
     # Brake disc (inboard) + hat, named for the runtime glow
     bpy.ops.mesh.primitive_cylinder_add(vertices=20, radius=0.50 * R, depth=0.035,
                                         location=(-out * hw * 0.55, 0, 0),
@@ -554,7 +622,7 @@ def wheel(name, cx, cy, R, w):
     # Parent everything to an empty at the wheel centre
     root = bpy.data.objects.new(name, None)
     link(root)
-    for part in (tire, barrel, lip, spokes, disc, hat):
+    for part in (tire, barrel, lip, spokes, disc, hat, *extra):
         part.parent = root
     root.location = (cx, cy, R)
     return root
