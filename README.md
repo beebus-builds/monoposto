@@ -38,6 +38,17 @@ falls back to procedural box cars. Rebuild after editing the script:
 & 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe' -b --python scripts\blender\build-f1-car.py
 ```
 
+## Trackside
+
+`scripts/blender/build-trackside.py` builds the start/finish gantry, Armco guardrail
+segments and tire-wall segments into `public/assets/trackside.glb`. The game instanced them
+along corners and the start/finish straight, with procedural red/white kerbs on corner
+apexes and tire walls on the tightest corners. Rebuild after edits:
+
+```powershell
+& 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe' -b --python scripts\blender\build-trackside.py
+```
+
 ## Tech
 
 - **Client:** Three.js (WebGL), custom arcade physics, chase camera, touch controls

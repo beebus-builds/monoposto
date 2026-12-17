@@ -100,6 +100,7 @@ function buildTrack(trackData) {
 function disposeWorld() {
   if (!worldGroup) return;
   worldGroup.traverse(obj => {
+    if (obj.isInstancedMesh) obj.dispose();
     if (obj.geometry) obj.geometry.dispose();
     if (obj.material) {
       const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
@@ -188,6 +189,7 @@ function buildWorld() {
   {
     const p = T.pathPoints[0];
     const s = T.sides[0];
+    const t = T.tangents[0];
     const stripe = new THREE.Mesh(
       new THREE.PlaneGeometry(ROAD_HALF * 2, 3),
       new THREE.MeshBasicMaterial({ color: 0xffffff })
@@ -197,16 +199,29 @@ function buildWorld() {
     stripe.position.set(p.x, 0.03, p.z);
     worldGroup.add(stripe);
 
-    const poleMat = new THREE.MeshLambertMaterial({ color: 0xdddddd });
-    for (const side of [1, -1]) {
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 8, 8), poleMat);
-      pole.position.set(p.x + s.x * side * (ROAD_HALF + 1), 4, p.z + s.z * side * (ROAD_HALF + 1));
-      worldGroup.add(pole);
+    if (tracksideTemplates && tracksideTemplates.gantry) {
+      const g = tracksideTemplates.gantry.clone(true);
+      g.traverse((o) => {
+        if (o.isMesh) {
+          o.geometry = o.geometry.clone();   // disposeWorld owns world geometry
+          o.material = o.material.clone();
+        }
+      });
+      g.position.set(p.x, 0, p.z);
+      g.rotation.y = Math.atan2(t.x, t.z);
+      worldGroup.add(g);
+    } else {
+      const poleMat = new THREE.MeshLambertMaterial({ color: 0xdddddd });
+      for (const side of [1, -1]) {
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 8, 8), poleMat);
+        pole.position.set(p.x + s.x * side * (ROAD_HALF + 1), 4, p.z + s.z * side * (ROAD_HALF + 1));
+        worldGroup.add(pole);
+      }
+      const beam = new THREE.Mesh(new THREE.BoxGeometry((ROAD_HALF + 1) * 2, 1, 1), new THREE.MeshLambertMaterial({ color: 0xe10600 }));
+      beam.position.set(p.x, 8, p.z);
+      beam.rotation.y = Math.atan2(s.x, s.z);
+      worldGroup.add(beam);
     }
-    const beam = new THREE.Mesh(new THREE.BoxGeometry((ROAD_HALF + 1) * 2, 1, 1), new THREE.MeshLambertMaterial({ color: 0xe10600 }));
-    beam.position.set(p.x, 8, p.z);
-    beam.rotation.y = Math.atan2(s.x, s.z);
-    worldGroup.add(beam);
   }
 
   // grandstands near the start line
@@ -343,7 +358,115 @@ function buildWorld() {
     worldGroup.add(dunes, trees);
   }
 
+  // kerbs, barriers, tire walls (instanced; no-ops if trackside.glb is missing)
+  buildTracksideScenery(worldGroup);
+
   scene.add(worldGroup);
+}
+
+// ============================================================
+// Trackside furniture (kerbs, Armco, tire walls, gantry GLB)
+// ============================================================
+let tracksideTemplates = null;   // { gantry, armco, tireWall } from trackside.glb
+
+async function loadTrackside() {
+  try {
+    const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+    const gltf = await new GLTFLoader().loadAsync('assets/trackside.glb');
+    const find = (name) => {
+      let found = null;
+      gltf.scene.traverse((o) => { if (!found && o.name === name) found = o; });
+      return found;
+    };
+    tracksideTemplates = {
+      gantry: find('Gantry'),
+      armco: find('Armco'),
+      tireWall: find('TireWall'),
+    };
+  } catch (err) {
+    console.warn('trackside.glb unavailable, skipping trackside furniture', err);
+    tracksideTemplates = null;
+  }
+}
+
+// Instance one prop template at many placements (geometry+material cloned per
+// build so disposeWorld can own everything in worldGroup)
+function addPropInstances(group, template, placements) {
+  if (!template || !placements.length) return;
+  const dummy = new THREE.Object3D();
+  template.traverse((o) => {
+    if (!o.isMesh) return;
+    const im = new THREE.InstancedMesh(o.geometry.clone(), o.material.clone(), placements.length);
+    placements.forEach((it, i) => {
+      dummy.position.set(it.x, 0, it.z);
+      dummy.rotation.set(0, it.rot, 0);
+      dummy.scale.setScalar(1);
+      dummy.updateMatrix();
+      im.setMatrixAt(i, dummy.matrix);
+    });
+    im.instanceMatrix.needsUpdate = true;
+    group.add(im);
+  });
+}
+
+function buildTracksideScenery(group) {
+  const { armco, tireWall } = tracksideTemplates || {};
+
+  // signed curvature per sample from tangents 4 samples apart (>0 = turning left)
+  const curv = new Array(T.count).fill(0);
+  for (let i = 0; i < T.count; i++) {
+    const t1 = T.tangents[(i - 2 + T.count) % T.count];
+    const t2 = T.tangents[(i + 2) % T.count];
+    curv[i] = t1.z * t2.x - t1.x * t2.z;
+  }
+
+  const dummy = new THREE.Object3D();
+  const kerbGeo = new THREE.BoxGeometry(1.1, 0.12, 5.4);
+  const kerbRed = [], kerbWhite = [], armcoPl = [], tirePl = [];
+  const startZone = Math.round(T.count * 0.06);
+
+  for (let i = 0; i < T.count; i++) {
+    const p = T.pathPoints[i];
+    const s = T.sides[i];
+    const t = T.tangents[i];
+    const rot = Math.atan2(t.x, t.z);
+    const c = curv[i];
+    const inCorner = Math.abs(c) > 0.08;          // radius < ~250 m
+    const inStart = i < startZone || i >= T.count - startZone;
+    if (inCorner) {
+      const off = Math.sign(c) * (ROAD_HALF - 0.55);   // inside of the corner
+      const item = { x: p.x + s.x * off, z: p.z + s.z * off, rot };
+      (i % 2 === 0 ? kerbRed : kerbWhite).push(item);
+    }
+    if (inCorner || inStart) {
+      for (const side of [1, -1]) {
+        const off = side * (ROAD_HALF + 1.8);
+        armcoPl.push({ x: p.x + s.x * off, z: p.z + s.z * off, rot });
+      }
+      if (inCorner && Math.abs(c) > 0.30) {            // radius < ~67 m
+        const off = -Math.sign(c) * (ROAD_HALF + 1.4); // outside of the corner
+        tirePl.push({ x: p.x + s.x * off, z: p.z + s.z * off, rot });
+      }
+    }
+  }
+
+  const addInst = (geo, mat, items, y) => {
+    if (!items.length) return;
+    const im = new THREE.InstancedMesh(geo, mat, items.length);
+    items.forEach((it, i) => {
+      dummy.position.set(it.x, y, it.z);
+      dummy.rotation.set(0, it.rot, 0);
+      dummy.scale.setScalar(1);
+      dummy.updateMatrix();
+      im.setMatrixAt(i, dummy.matrix);
+    });
+    im.instanceMatrix.needsUpdate = true;
+    group.add(im);
+  };
+  addInst(kerbGeo, new THREE.MeshLambertMaterial({ color: 0xc00000 }), kerbRed, 0.06);
+  addInst(kerbGeo, new THREE.MeshLambertMaterial({ color: 0xf2f2f2 }), kerbWhite, 0.06);
+  addPropInstances(group, armco, armcoPl);
+  addPropInstances(group, tireWall, tirePl);
 }
 
 // ============================================================
@@ -1023,7 +1146,7 @@ async function loadTracks() {
 }
 
 (async () => {
-  await Promise.all([loadTracks(), loadCarModel()]);
+  await Promise.all([loadTracks(), loadCarModel(), loadTrackside()]);
   buildTrack(TRACKS.find(t => t.id === currentTrackId()) || TRACKS[0]);
   buildWorld();
 })();
