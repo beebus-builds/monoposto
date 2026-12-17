@@ -44,6 +44,7 @@ const lobbyPayload = (room) => ({
   hostId: room.hostId,
   laps: room.laps,
   phase: room.phase,
+  trackId: room.trackId || null,
   players: playersOf(room).map(p => ({ id: p.id, name: p.name, color: p.color })),
 });
 
@@ -171,6 +172,7 @@ function handle(ws, msg) {
         nextId: 1,
         phase: 'lobby',
         laps: TOTAL_LAPS,
+        trackId: null,
         finishOrder: [],
         countdownTimer: null,
         standingsTimer: null,
@@ -203,6 +205,17 @@ function handle(ws, msg) {
       const room = ws.room;
       if (!room || room.hostId !== ws.playerId) return;
       backToLobby(room);
+      break;
+    }
+
+    case 'selectTrack': {
+      const room = ws.room;
+      if (!room || room.hostId !== ws.playerId) return;
+      if (room.phase !== 'lobby' && room.phase !== 'finished') return;
+      const id = String(msg.id || '').slice(0, 32);
+      if (!id) return;
+      room.trackId = id;
+      sendTo(room, lobbyPayload(room));
       break;
     }
 

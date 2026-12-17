@@ -148,6 +148,36 @@ input:focus { border-color: #00a2ff; }
 .resultsList .dot { width: 12px; height: 12px; border-radius: 50%; }
 .resultsList .dnf { margin-left: auto; font-size: 11px; color: #ff6b6b; }
 
+/* Track picker */
+.panel.wide { width: min(94vw, 560px); max-height: 92vh; overflow-y: auto; }
+h3 { font-size: 15px; margin: 14px 0 8px; text-align: left; }
+h3 .tagline { display: inline; margin: 0; font-size: 12px; }
+
+.trackPicker {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.trackBtn {
+  background: #0a121d;
+  border: 1px solid #2a3b52;
+  border-radius: 8px;
+  color: #eef3f8;
+  padding: 8px 10px;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+.trackBtn .tFlag { font-size: 16px; margin-right: 6px; }
+.trackBtn .tName { font-weight: 700; display: block; margin-top: 2px; }
+.trackBtn .tLen { color: #6d7f93; font-size: 11px; }
+.trackBtn:hover { border-color: #00a2ff; }
+.trackBtn.selected { border-color: #e10600; background: #2a1215; }
+.trackBtn:disabled { cursor: default; opacity: .75; }
+.trackBtn:disabled.selected { opacity: 1; }
+
 /* Touch controls */
 #touch { position: fixed; inset: 0; pointer-events: none; z-index: 15; }
 #touch .touchLeft, #touch .touchRight {

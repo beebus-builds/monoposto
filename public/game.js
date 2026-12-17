@@ -1,39 +1,32 @@
 import * as THREE from 'three';
 
 // ============================================================
-// Track definition
+// Constants
 // ============================================================
-const CONTROL_POINTS = [
-  [0, 0], [70, 0], [110, 10], [130, 40], [120, 75], [90, 90],
-  [60, 85], [40, 100], [45, 130], [75, 145], [70, 175], [35, 190],
-  [-10, 185], [-40, 165], [-45, 130], [-75, 115], [-105, 125],
-  [-130, 105], [-125, 70], [-95, 55], [-90, 25], [-60, 5],
-];
-
-const ROAD_HALF = 7;          // half width of the road
-const SAMPLES = 600;          // centerline samples
-const CP_COUNT = 24;          // checkpoints
-const CP_RADIUS = 18;         // must pass within this distance of a checkpoint
+const ROAD_HALF = 7;              // meters, half road width
+const SAMPLE_SPACING = 5;         // meters between centerline samples
+const MAX_SPEED = 72;             // ~260 km/h
+const OFFTRACK_MAX = 24;
+const ACCEL = 34;
+const BRAKE = 52;
+const REVERSE_ACCEL = 18;
+const MAX_REVERSE = -14;
 const TOTAL_LAPS_FALLBACK = 3;
 
-const curve = new THREE.CatmullRomCurve3(
-  CONTROL_POINTS.map(([x, z]) => new THREE.Vector3(x, 0, z)),
-  true, 'catmullrom', 0.5
-);
-const pathPoints = curve.getSpacedPoints(SAMPLES).slice(0, SAMPLES); // closed loop
-const tangents = pathPoints.map((_, i) => {
-  const a = pathPoints[(i - 1 + SAMPLES) % SAMPLES];
-  const b = pathPoints[(i + 1) % SAMPLES];
-  return new THREE.Vector3().subVectors(b, a).normalize();
-});
-const sides = tangents.map(t => new THREE.Vector3(t.z, 0, -t.x)); // right side
-
-const cpStep = Math.floor(SAMPLES / CP_COUNT);
-const checkpointPositions = [];
-for (let c = 0; c < CP_COUNT; c++) checkpointPositions.push(pathPoints[c * cpStep].clone());
+// Fallback demo circuit if tracks.json is unavailable
+const DEFAULT_TRACK = {
+  id: 'demo', gp: 'Demo GP', flag: '🏁', name: 'Demo Circuit', lengthM: 0,
+  theme: { grass: 0x4a9e4f, sky: 0x87ceeb, decor: 'trees' },
+  points: [
+    [0, 0], [70, 0], [110, 10], [130, 40], [120, 75], [90, 90],
+    [60, 85], [40, 100], [45, 130], [75, 145], [70, 175], [35, 190],
+    [-10, 185], [-40, 165], [-45, 130], [-75, 115], [-105, 125],
+    [-130, 105], [-125, 70], [-95, 55], [-90, 25], [-60, 5],
+  ],
+};
 
 // ============================================================
-// Scene setup
+// Three.js basics (persistent)
 // ============================================================
 const canvas = document.getElementById('game');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -42,35 +35,90 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x87ceeb);
-scene.fog = new THREE.Fog(0x87ceeb, 350, 950);
+scene.fog = new THREE.Fog(0x87ceeb, 300, 1200);
 
-const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 2000);
+const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 4000);
 
-scene.add(new THREE.HemisphereLight(0xcfe8ff, 0x3f7f3f, 0.95));
+const hemi = new THREE.HemisphereLight(0xcfe8ff, 0x3f7f3f, 0.95);
+scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffffff, 1.0);
 sun.position.set(120, 220, 80);
 scene.add(sun);
 
-// Grass
-const grass = new THREE.Mesh(
-  new THREE.PlaneGeometry(2400, 2400),
-  new THREE.MeshLambertMaterial({ color: 0x4a9e4f })
-);
-grass.rotation.x = -Math.PI / 2;
-grass.position.y = -0.06;
-scene.add(grass);
+// ============================================================
+// Track state
+// ============================================================
+let TRACKS = [DEFAULT_TRACK];
+let T = null;            // current track: geometry + data
+let worldGroup = null;   // all scenery, rebuilt per track
 
-function ribbonGeometry(halfWidth, y, offsetFn) {
+function seededRand(seedStr) {
+  let h = 2166136261;
+  for (let i = 0; i < seedStr.length; i++) { h ^= seedStr.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return () => { h |= 0; h = (h + 0x6D2B79F5) | 0; let t = Math.imul(h ^ (h >>> 15), 1 | h); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
+function buildTrack(trackData) {
+  const pts = trackData.points.map(([x, z]) => new THREE.Vector3(x, 0, z));
+  const curve = new THREE.CatmullRomCurve3(pts, true, 'catmullrom', 0.5);
+  const approxLen = curve.getLength();
+  const N = Math.max(200, Math.min(2600, Math.round(approxLen / SAMPLE_SPACING)));
+  const pathPoints = curve.getSpacedPoints(N).slice(0, N);
+
+  const tangents = pathPoints.map((_, i) => {
+    const a = pathPoints[(i - 1 + N) % N];
+    const b = pathPoints[(i + 1) % N];
+    return new THREE.Vector3().subVectors(b, a).normalize();
+  });
+  const sides = tangents.map(t => new THREE.Vector3(t.z, 0, -t.x));
+
+  const cpCount = Math.max(10, Math.min(48, Math.round(approxLen / 150)));
+  const checkpoints = [];
+  for (let c = 0; c < cpCount; c++) {
+    checkpoints.push(pathPoints[Math.round(c * N / cpCount) % N].clone());
+  }
+
+  // bounding box
+  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  for (const p of pathPoints) {
+    if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
+    if (p.z < minZ) minZ = p.z; if (p.z > maxZ) maxZ = p.z;
+  }
+
+  T = {
+    data: trackData,
+    pathPoints, tangents, sides,
+    count: N,
+    checkpoints, cpCount,
+    cpRadius: 26,
+    length: approxLen,
+    bbox: { minX, maxX, minZ, maxZ, cx: (minX + maxX) / 2, cz: (minZ + maxZ) / 2, w: maxX - minX, h: maxZ - minZ },
+  };
+}
+
+function disposeWorld() {
+  if (!worldGroup) return;
+  worldGroup.traverse(obj => {
+    if (obj.geometry) obj.geometry.dispose();
+    if (obj.material) {
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      for (const m of mats) { if (m.map) m.map.dispose(); m.dispose(); }
+    }
+  });
+  scene.remove(worldGroup);
+  worldGroup = null;
+}
+
+function ribbonGeometry(halfWidth, y) {
   const positions = [];
   const indices = [];
-  for (let i = 0; i <= SAMPLES; i++) {
-    const idx = i % SAMPLES;
-    const p = pathPoints[idx];
-    const s = sides[idx];
-    const hw = offsetFn ? offsetFn(idx) : halfWidth;
-    positions.push(p.x + s.x * hw, y, p.z + s.z * hw);
-    positions.push(p.x - s.x * hw, y, p.z - s.z * hw);
-    if (i < SAMPLES) {
+  for (let i = 0; i <= T.count; i++) {
+    const idx = i % T.count;
+    const p = T.pathPoints[idx];
+    const s = T.sides[idx];
+    positions.push(p.x + s.x * halfWidth, y, p.z + s.z * halfWidth);
+    positions.push(p.x - s.x * halfWidth, y, p.z - s.z * halfWidth);
+    if (i < T.count) {
       const a = i * 2, b = i * 2 + 1, c = i * 2 + 2, d = i * 2 + 3;
       indices.push(a, c, b, b, c, d);
     }
@@ -82,89 +130,219 @@ function ribbonGeometry(halfWidth, y, offsetFn) {
   return geo;
 }
 
-// Road
-const road = new THREE.Mesh(
-  ribbonGeometry(ROAD_HALF, 0),
-  new THREE.MeshLambertMaterial({ color: 0x3a3f47 })
-);
-scene.add(road);
-
-// White edge lines
-for (const side of [1, -1]) {
-  const line = new THREE.Mesh(
-    ribbonGeometry(0.35, 0.02, () => side * (ROAD_HALF - 0.45)),
-    new THREE.MeshBasicMaterial({ color: 0xffffff })
-  );
-  // rebuild with offset: shift the whole ribbon laterally
-  const pos = line.geometry.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
-    const idx = Math.floor(i / 2) % SAMPLES;
-    const p = pathPoints[idx];
-    const s = sides[idx];
-    const cx = p.x + s.x * side * (ROAD_HALF - 0.45);
-    const cz = p.z + s.z * side * (ROAD_HALF - 0.45);
-    const off = (i % 2 === 0 ? 0.35 : -0.35);
-    pos.setXYZ(i, cx + s.x * off, 0.02, cz + s.z * off);
-  }
-  pos.needsUpdate = true;
-  scene.add(line);
-}
-
-// Start/finish line (checker-ish stripe)
-{
-  const p = pathPoints[0];
-  const s = sides[0];
-  const stripe = new THREE.Mesh(
-    new THREE.PlaneGeometry(ROAD_HALF * 2, 3),
-    new THREE.MeshBasicMaterial({ color: 0xffffff })
-  );
-  stripe.rotation.x = -Math.PI / 2;
-  stripe.rotation.z = -Math.atan2(s.z, s.x);
-  stripe.position.set(p.x, 0.03, p.z);
-  scene.add(stripe);
-
-  // start gantry poles
-  const poleMat = new THREE.MeshLambertMaterial({ color: 0xdddddd });
-  for (const side of [1, -1]) {
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 8, 8), poleMat);
-    pole.position.set(p.x + s.x * side * (ROAD_HALF + 1), 4, p.z + s.z * side * (ROAD_HALF + 1));
-    scene.add(pole);
-  }
-  const beam = new THREE.Mesh(new THREE.BoxGeometry((ROAD_HALF + 1) * 2, 1, 1), new THREE.MeshLambertMaterial({ color: 0xe10600 }));
-  beam.position.set(p.x, 8, p.z);
-  beam.rotation.y = Math.atan2(s.x, s.z);
-  scene.add(beam);
-}
-
-// Trees for a sense of speed (kept off the road)
-{
-  const trunkGeo = new THREE.CylinderGeometry(0.4, 0.55, 3, 6);
-  const leafGeo = new THREE.ConeGeometry(2.6, 6, 7);
-  const trunkMat = new THREE.MeshLambertMaterial({ color: 0x6b4a2b });
-  const leafMat = new THREE.MeshLambertMaterial({ color: 0x2e7d32 });
-  let placed = 0, attempts = 0;
-  const rand = (() => { let s = 12345; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
-  while (placed < 70 && attempts < 2000) {
-    attempts++;
-    const x = (rand() - 0.5) * 520;
-    const z = (rand() - 0.5) * 520 + 90;
-    let minD = Infinity;
-    for (let i = 0; i < SAMPLES; i += 6) {
-      const dx = pathPoints[i].x - x, dz = pathPoints[i].z - z;
-      const d = dx * dx + dz * dz;
-      if (d < minD) minD = d;
+function ribbonEdge(offset, width, y, color) {
+  // thin ribbon at lateral offset from centerline
+  const positions = [];
+  const indices = [];
+  for (let i = 0; i <= T.count; i++) {
+    const idx = i % T.count;
+    const p = T.pathPoints[idx];
+    const s = T.sides[idx];
+    positions.push(p.x + s.x * (offset + width / 2), y, p.z + s.z * (offset + width / 2));
+    positions.push(p.x + s.x * (offset - width / 2), y, p.z + s.z * (offset - width / 2));
+    if (i < T.count) {
+      const a = i * 2, b = i * 2 + 1, c = i * 2 + 2, d = i * 2 + 3;
+      indices.push(a, c, b, b, c, d);
     }
-    if (minD < 22 * 22) continue;
-    const tree = new THREE.Group();
-    const trunk = new THREE.Mesh(trunkGeo, trunkMat); trunk.position.y = 1.5;
-    const leaf = new THREE.Mesh(leafGeo, leafMat); leaf.position.y = 5.5;
-    tree.add(trunk, leaf);
-    tree.position.set(x, 0, z);
-    const sc = 0.8 + rand() * 0.8;
-    tree.scale.setScalar(sc);
-    scene.add(tree);
-    placed++;
   }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color }));
+}
+
+function buildWorld() {
+  disposeWorld();
+  worldGroup = new THREE.Group();
+  const theme = T.data.theme || { grass: 0x4a9e4f, sky: 0x87ceeb, decor: 'trees' };
+  const night = !!theme.night;
+  const rand = seededRand(T.data.id || 'track');
+
+  // sky / fog / light mood
+  scene.background = new THREE.Color(theme.sky);
+  scene.fog.color = new THREE.Color(theme.sky);
+  scene.fog.near = 300;
+  scene.fog.far = Math.min(2000, Math.max(900, T.length * 0.28));
+  sun.intensity = night ? 0.25 : 1.0;
+  hemi.intensity = night ? 0.45 : 0.95;
+  hemi.ground.set(theme.grass);
+
+  // grass / ground
+  const groundSize = Math.max(T.bbox.w, T.bbox.h) + 2600;
+  const grass = new THREE.Mesh(
+    new THREE.PlaneGeometry(groundSize, groundSize),
+    new THREE.MeshLambertMaterial({ color: theme.grass })
+  );
+  grass.rotation.x = -Math.PI / 2;
+  grass.position.set(T.bbox.cx, -0.06, T.bbox.cz);
+  worldGroup.add(grass);
+
+  // road + edge lines
+  worldGroup.add(new THREE.Mesh(ribbonGeometry(ROAD_HALF, 0), new THREE.MeshLambertMaterial({ color: night ? 0x2c2f36 : 0x3a3f47 })));
+  worldGroup.add(ribbonEdge(ROAD_HALF - 0.45, 0.35, 0.02, 0xffffff));
+  worldGroup.add(ribbonEdge(-(ROAD_HALF - 0.45), 0.35, 0.02, 0xffffff));
+
+  // start/finish line + gantry
+  {
+    const p = T.pathPoints[0];
+    const s = T.sides[0];
+    const stripe = new THREE.Mesh(
+      new THREE.PlaneGeometry(ROAD_HALF * 2, 3),
+      new THREE.MeshBasicMaterial({ color: 0xffffff })
+    );
+    stripe.rotation.x = -Math.PI / 2;
+    stripe.rotation.z = -Math.atan2(s.z, s.x);
+    stripe.position.set(p.x, 0.03, p.z);
+    worldGroup.add(stripe);
+
+    const poleMat = new THREE.MeshLambertMaterial({ color: 0xdddddd });
+    for (const side of [1, -1]) {
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 8, 8), poleMat);
+      pole.position.set(p.x + s.x * side * (ROAD_HALF + 1), 4, p.z + s.z * side * (ROAD_HALF + 1));
+      worldGroup.add(pole);
+    }
+    const beam = new THREE.Mesh(new THREE.BoxGeometry((ROAD_HALF + 1) * 2, 1, 1), new THREE.MeshLambertMaterial({ color: 0xe10600 }));
+    beam.position.set(p.x, 8, p.z);
+    beam.rotation.y = Math.atan2(s.x, s.z);
+    worldGroup.add(beam);
+  }
+
+  // grandstands near the start line
+  {
+    const p = T.pathPoints[0];
+    const t = T.tangents[0];
+    const s = T.sides[0];
+    const standMat = new THREE.MeshLambertMaterial({ color: night ? 0x3a4152 : 0x8d99a8 });
+    const roofMat = new THREE.MeshLambertMaterial({ color: 0xd8dde3 });
+    for (const side of [1, -1]) {
+      const stand = new THREE.Group();
+      const base = new THREE.Mesh(new THREE.BoxGeometry(10, 7, 70), standMat);
+      base.position.y = 3.5;
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(13, 0.6, 72), roofMat);
+      roof.position.set(0, 9.5, 0);
+      roof.rotation.z = side * 0.12;
+      stand.add(base, roof);
+      stand.position.set(
+        p.x + t.x * -30 + s.x * side * (ROAD_HALF + 14),
+        0,
+        p.z + t.z * -30 + s.z * side * (ROAD_HALF + 14)
+      );
+      stand.rotation.y = Math.atan2(t.x, t.z);
+      worldGroup.add(stand);
+    }
+  }
+
+  // scenery by theme (instanced for performance)
+  const placeOutsideTrack = (minDist, tries, cb) => {
+    const { minX, maxX, minZ, maxZ } = T.bbox;
+    const pad = 260;
+    let placed = 0, att = 0;
+    while (placed < tries && att < tries * 40) {
+      att++;
+      const x = minX - pad + rand() * (T.bbox.w + pad * 2);
+      const z = minZ - pad + rand() * (T.bbox.h + pad * 2);
+      let minD = Infinity;
+      for (let i = 0; i < T.count; i += 4) {
+        const dx = T.pathPoints[i].x - x, dz = T.pathPoints[i].z - z;
+        const d = dx * dx + dz * dz;
+        if (d < minD) minD = d;
+        if (minD < minDist * minDist) break;
+      }
+      if (minD < minDist * minDist) continue;
+      cb(x, z, placed);
+      placed++;
+    }
+  };
+
+  const dummy = new THREE.Object3D();
+  const color = new THREE.Color();
+
+  if (theme.decor === 'trees') {
+    const count = Math.min(160, Math.round((T.bbox.w * T.bbox.h) / 30000) + 40);
+    const trunkGeo = new THREE.CylinderGeometry(0.4, 0.55, 3, 6);
+    const leafGeo = new THREE.ConeGeometry(2.6, 6, 7);
+    const trunks = new THREE.InstancedMesh(trunkGeo, new THREE.MeshLambertMaterial({ color: 0x6b4a2b }), count);
+    const leaves = new THREE.InstancedMesh(leafGeo, new THREE.MeshLambertMaterial({ color: 0x2e7d32 }), count);
+    let n = 0;
+    placeOutsideTrack(20, count, (x, z) => {
+      const sc = 0.8 + rand() * 0.9;
+      dummy.position.set(x, 1.5 * sc, z); dummy.scale.setScalar(sc); dummy.rotation.y = rand() * 6.28;
+      dummy.updateMatrix(); trunks.setMatrixAt(n, dummy.matrix);
+      dummy.position.y = 5.5 * sc; dummy.updateMatrix(); leaves.setMatrixAt(n, dummy.matrix);
+      color.setHSL(0.3 + rand() * 0.06, 0.5, 0.28 + rand() * 0.12);
+      leaves.setColorAt(n, color);
+      n++;
+    });
+    trunks.count = leaves.count = n;
+    worldGroup.add(trunks, leaves);
+  } else if (theme.decor === 'urban') {
+    const count = Math.min(130, Math.round((T.bbox.w * T.bbox.h) / 35000) + 40);
+    const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+    const mat = new THREE.MeshLambertMaterial({
+      color: 0xffffff,
+      emissive: night ? 0x2a2410 : 0x000000,
+    });
+    const boxes = new THREE.InstancedMesh(boxGeo, mat, count);
+    const palette = night
+      ? [0x39415a, 0x2f3a52, 0x424a63, 0x333c55]
+      : [0xb8b2a7, 0xa9a294, 0xc4bdb0, 0x9d968a, 0xd6cfc2];
+    let n = 0;
+    placeOutsideTrack(34, count, (x, z) => {
+      const w = 10 + rand() * 22, d = 10 + rand() * 22, h = (night ? 14 : 9) + rand() * (night ? 42 : 28);
+      dummy.position.set(x, h / 2, z);
+      dummy.scale.set(w, h, d);
+      dummy.rotation.y = rand() < 0.5 ? 0 : Math.PI / 2;
+      dummy.updateMatrix();
+      boxes.setMatrixAt(n, dummy.matrix);
+      color.set(palette[Math.floor(rand() * palette.length)]);
+      boxes.setColorAt(n, color);
+      n++;
+    });
+    boxes.count = n;
+    worldGroup.add(boxes);
+  } else if (theme.decor === 'desert') {
+    const count = Math.min(120, Math.round((T.bbox.w * T.bbox.h) / 40000) + 30);
+    const rockGeo = new THREE.DodecahedronGeometry(1.6, 0);
+    const rocks = new THREE.InstancedMesh(rockGeo, new THREE.MeshLambertMaterial({ color: 0x9c8a6a }), count);
+    const bushGeo = new THREE.ConeGeometry(1.1, 1.6, 5);
+    const bushes = new THREE.InstancedMesh(bushGeo, new THREE.MeshLambertMaterial({ color: 0x7a7a3f }), count);
+    let n = 0;
+    placeOutsideTrack(16, count, (x, z) => {
+      const sc = 0.6 + rand() * 1.6;
+      dummy.position.set(x, sc * 0.8, z); dummy.scale.setScalar(sc); dummy.rotation.set(rand(), rand() * 6.28, rand());
+      dummy.updateMatrix(); rocks.setMatrixAt(n, dummy.matrix);
+      dummy.position.set(x + 4, 0.8, z - 3); dummy.scale.setScalar(0.7 + rand()); dummy.rotation.set(0, rand() * 6.28, 0);
+      dummy.updateMatrix(); bushes.setMatrixAt(n, dummy.matrix);
+      n++;
+    });
+    rocks.count = bushes.count = n;
+    worldGroup.add(rocks, bushes);
+  } else if (theme.decor === 'dunes') {
+    const count = Math.min(90, Math.round((T.bbox.w * T.bbox.h) / 50000) + 25);
+    const duneGeo = new THREE.SphereGeometry(1, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2);
+    const dunes = new THREE.InstancedMesh(duneGeo, new THREE.MeshLambertMaterial({ color: 0xd9c48a }), count);
+    const treeGeo = new THREE.ConeGeometry(2.2, 5, 6);
+    const trees = new THREE.InstancedMesh(treeGeo, new THREE.MeshLambertMaterial({ color: 0x356e35 }), Math.ceil(count / 2));
+    let n = 0, m = 0;
+    placeOutsideTrack(18, count, (x, z) => {
+      const sc = 6 + rand() * 16;
+      dummy.position.set(x, 0, z);
+      dummy.scale.set(sc, sc * (0.18 + rand() * 0.12), sc * (0.7 + rand() * 0.6));
+      dummy.rotation.y = rand() * 6.28;
+      dummy.updateMatrix();
+      dunes.setMatrixAt(n, dummy.matrix);
+      n++;
+      if (rand() < 0.5 && m < trees.count) {
+        dummy.position.set(x + sc * 0.6, 2.5, z); dummy.scale.setScalar(0.8 + rand() * 0.6); dummy.rotation.set(0, 0, 0);
+        dummy.updateMatrix(); trees.setMatrixAt(m, dummy.matrix); m++;
+      }
+    });
+    dunes.count = n; trees.count = m;
+    worldGroup.add(dunes, trees);
+  }
+
+  scene.add(worldGroup);
 }
 
 // ============================================================
@@ -213,7 +391,6 @@ function makeCarMesh(color) {
   return g;
 }
 
-// Name tag above remote cars
 function makeTag(name, color) {
   const cvs = document.createElement('canvas');
   cvs.width = 256; cvs.height = 64;
@@ -237,19 +414,18 @@ function makeTag(name, color) {
 // ============================================================
 // Grid placement
 // ============================================================
-const startTangent = tangents[0];
-const startSide = sides[0];
-const startHeading = Math.atan2(startTangent.x, startTangent.z);
-
 function gridSlot(index) {
   const row = Math.floor(index / 2);
   const col = index % 2;
   const back = 10 + row * 9;
   const lateral = col === 0 ? -3.4 : 3.4;
+  const p = T.pathPoints[0];
+  const t = T.tangents[0];
+  const s = T.sides[0];
   return {
-    x: pathPoints[0].x - startTangent.x * back + startSide.x * lateral,
-    z: pathPoints[0].z - startTangent.z * back + startSide.z * lateral,
-    heading: startHeading,
+    x: p.x - t.x * back + s.x * lateral,
+    z: p.z - t.z * back + s.z * lateral,
+    heading: Math.atan2(t.x, t.z),
   };
 }
 
@@ -275,7 +451,6 @@ window.addEventListener('keyup', (e) => {
   if (k) { keys[k] = false; e.preventDefault(); }
 });
 
-// Touch controls
 if ('ontouchstart' in window) {
   document.getElementById('touch').classList.remove('hidden');
   for (const btn of document.querySelectorAll('#touch button')) {
@@ -299,11 +474,12 @@ let myId = null;
 let roomCode = null;
 let hostId = null;
 let totalLaps = TOTAL_LAPS_FALLBACK;
-let lobbyPlayers = [];       // [{id,name,color}] in join order
+let lobbyPlayers = [];
 let phase = 'menu';          // menu | lobby | countdown | racing | finished
 let standingsOrder = [];
+let selectedTrackId = null;
 
-const remoteCars = new Map(); // id -> {mesh, tag, x, z, heading, tx, tz, theading, name, color}
+const remoteCars = new Map();
 
 function connect() {
   const proto = location.protocol === 'https:' ? 'wss' : 'ws';
@@ -342,6 +518,7 @@ function handleServer(msg) {
       hostId = msg.hostId;
       lobbyPlayers = msg.players;
       totalLaps = msg.laps || totalLaps;
+      if (msg.trackId) selectedTrackId = msg.trackId;
       renderLobby();
       break;
 
@@ -395,7 +572,6 @@ function handleServer(msg) {
   }
 }
 
-// State broadcast at 20 Hz
 setInterval(() => {
   if (phase !== 'racing' || localFinished) return;
   netSend({
@@ -427,6 +603,30 @@ function showLobby() {
   renderLobby();
 }
 
+function currentTrackId() {
+  return selectedTrackId || TRACKS[0].id;
+}
+
+function renderTrackPicker() {
+  const box = $('trackPicker');
+  box.innerHTML = '';
+  const isHost = myId === hostId;
+  const sel = currentTrackId();
+  for (const tr of TRACKS) {
+    const b = document.createElement('button');
+    b.className = 'trackBtn' + (tr.id === sel ? ' selected' : '');
+    b.disabled = !isHost;
+    b.innerHTML = `<span class="tFlag">${tr.flag}</span><span class="tLen">${tr.gp}</span><span class="tName">${tr.name}</span><span class="tLen">${tr.lengthM ? (tr.lengthM / 1000).toFixed(2) + ' km' : ''}</span>`;
+    b.addEventListener('click', () => {
+      if (!isHost) return;
+      selectedTrackId = tr.id;
+      netSend({ type: 'selectTrack', id: tr.id });
+      renderTrackPicker();
+    });
+    box.appendChild(b);
+  }
+}
+
 function renderLobby() {
   if (phase === 'menu') return;
   const list = $('playerList');
@@ -450,9 +650,12 @@ function renderLobby() {
   const isHost = myId === hostId;
   $('startBtn').classList.toggle('hidden', !isHost);
   $('waitingHost').classList.toggle('hidden', isHost);
+  renderTrackPicker();
 }
 
 function renderHud() {
+  if (!T) return;
+  $('hudTrack').textContent = `${T.data.flag} ${T.data.name}`;
   $('hudLap').textContent = `LAP ${Math.min(car.lap + 1, totalLaps)}/${totalLaps}`;
   if (standingsOrder.length) {
     const idx = standingsOrder.findIndex(s => s.id === myId);
@@ -464,6 +667,15 @@ function onCountdown(n) {
   phase = 'countdown';
   hideAllOverlays();
   document.getElementById('hud').classList.remove('hidden');
+
+  // build the selected track if needed
+  const want = currentTrackId();
+  if (!T || T.data.id !== want) {
+    const data = TRACKS.find(t => t.id === want) || TRACKS[0];
+    buildTrack(data);
+    buildWorld();
+  }
+
   resetLocalCarToGrid();
   resetRemoteCarsToGrid();
   const el = $('countdown');
@@ -546,7 +758,7 @@ setInterval(() => {
 }, 200);
 
 // ============================================================
-// Local car physics
+// Local car
 // ============================================================
 const car = {
   x: 0, z: 0, heading: 0, speed: 0,
@@ -568,18 +780,24 @@ function resetLocalCarToGrid() {
   car.x = slot.x;
   car.z = slot.z;
   car.heading = slot.heading;
-  car.nearestIdx = 0;
+
+  // full scan for nearest centerline index
+  let best = 0, bestD = Infinity;
+  for (let i = 0; i < T.count; i++) {
+    const dx = T.pathPoints[i].x - car.x, dz = T.pathPoints[i].z - car.z;
+    const d = dx * dx + dz * dz;
+    if (d < bestD) { bestD = d; best = i; }
+  }
+  car.nearestIdx = best;
 
   if (localMesh) { scene.remove(localMesh); localMesh = null; }
-
   const me = lobbyPlayers.find(p => p.id === myId) || { name: 'You', color: '#e10600' };
   localMesh = makeCarMesh(me.color);
   scene.add(localMesh);
 
-  // Camera snap behind car
   const fx = Math.sin(car.heading), fz = Math.cos(car.heading);
-  camera.position.set(car.x - fx * 11, 5, car.z - fz * 11);
-  camLook.set(car.x + fx * 8, 1.5, car.z + fz * 8);
+  camera.position.set(car.x - fx * 12, 5.5, car.z - fz * 12);
+  camLook.set(car.x + fx * 10, 1.6, car.z + fz * 10);
   camera.lookAt(camLook);
 
   renderHud();
@@ -618,32 +836,23 @@ function removeRemoteCar(id) {
 }
 
 function nearestCenterlineIdx(x, z) {
-  // windowed search around last known index
   let best = car.nearestIdx, bestD = Infinity;
-  for (let o = -40; o <= 40; o++) {
-    const i = (car.nearestIdx + o + SAMPLES) % SAMPLES;
-    const dx = pathPoints[i].x - x, dz = pathPoints[i].z - z;
+  for (let o = -60; o <= 60; o++) {
+    const i = (car.nearestIdx + o + T.count) % T.count;
+    const dx = T.pathPoints[i].x - x, dz = T.pathPoints[i].z - z;
     const d = dx * dx + dz * dz;
     if (d < bestD) { bestD = d; best = i; }
   }
   return { idx: best, dist: Math.sqrt(bestD) };
 }
 
-const ACCEL = 30;
-const BRAKE = 46;
-const REVERSE_ACCEL = 16;
-const MAX_SPEED = 60;        // ~216 km/h
-const OFFTRACK_MAX = 20;
-const MAX_REVERSE = -14;
-
 function updateLocalCar(dt) {
+  if (!T) return;
   if (phase !== 'racing' || localFinished) {
-    // still smooth mesh toward state
     if (localMesh) { localMesh.position.set(car.x, 0, car.z); localMesh.rotation.y = car.heading; }
     return;
   }
 
-  // engine / brakes
   if (keys.throttle) {
     car.speed += ACCEL * dt;
   } else if (keys.brake) {
@@ -651,7 +860,6 @@ function updateLocalCar(dt) {
     else car.speed -= REVERSE_ACCEL * dt;
   }
 
-  // drag
   const drag = car.offTrack ? 1.4 : 0.35;
   car.speed -= car.speed * drag * dt;
 
@@ -660,27 +868,24 @@ function updateLocalCar(dt) {
   car.speed = Math.max(MAX_REVERSE, Math.min(MAX_SPEED, car.speed));
   if (Math.abs(car.speed) < 0.05 && !keys.throttle && !keys.brake) car.speed = 0;
 
-  // steering (smoothed input, speed sensitive)
   const steerInput = (keys.left ? -1 : 0) + (keys.right ? 1 : 0);
   car.steer += (steerInput - car.steer) * Math.min(1, dt * 10);
-  const speedFactor = Math.min(1, Math.abs(car.speed) / 12) * (1 - Math.abs(car.speed) / 110);
+  const speedFactor = Math.min(1, Math.abs(car.speed) / 12) * (1 - Math.abs(car.speed) / 140);
   const dir = car.speed >= 0 ? 1 : -1;
   car.heading += car.steer * 2.3 * speedFactor * dir * dt;
 
-  // move
   const fx = Math.sin(car.heading), fz = Math.cos(car.heading);
   car.x += fx * car.speed * dt;
   car.z += fz * car.speed * dt;
 
-  // track bounds & off-track
   const near = nearestCenterlineIdx(car.x, car.z);
   car.nearestIdx = near.idx;
   car.offTrack = near.dist > ROAD_HALF + 0.6;
 
   // checkpoints & laps
-  const cpTarget = checkpointPositions[car.nextCp];
+  const cpTarget = T.checkpoints[car.nextCp];
   const cdx = cpTarget.x - car.x, cdz = cpTarget.z - car.z;
-  if (cdx * cdx + cdz * cdz < CP_RADIUS * CP_RADIUS) {
+  if (cdx * cdx + cdz * cdz < T.cpRadius * T.cpRadius) {
     if (car.nextCp === 0) {
       car.lap++;
       renderHud();
@@ -690,13 +895,11 @@ function updateLocalCar(dt) {
         return;
       }
     }
-    car.nextCp = (car.nextCp + 1) % CP_COUNT;
+    car.nextCp = (car.nextCp + 1) % T.cpCount;
   }
 
-  // car-vs-car collision (simple push apart)
   collide();
 
-  // mesh + camera
   if (localMesh) {
     localMesh.position.set(car.x, 0, car.z);
     localMesh.rotation.y = car.heading;
@@ -707,10 +910,8 @@ function updateLocalCar(dt) {
 }
 
 function collide() {
-  const others = [];
-  for (const [id, rc] of remoteCars) others.push({ id, x: rc.x, z: rc.z });
-  for (const o of others) {
-    const dx = car.x - o.x, dz = car.z - o.z;
+  for (const rc of remoteCars.values()) {
+    const dx = car.x - rc.x, dz = car.z - rc.z;
     const d2 = dx * dx + dz * dz;
     const minD = 3.3;
     if (d2 > 0.0001 && d2 < minD * minD) {
@@ -725,12 +926,17 @@ function collide() {
 
 const camLook = new THREE.Vector3();
 function updateCamera(dt, fx, fz) {
-  const desired = new THREE.Vector3(car.x - fx * 11, 5.2, car.z - fz * 11);
-  const k = 1 - Math.exp(-dt * 5);
-  camera.position.lerp(desired, k);
-  const lookTarget = new THREE.Vector3(car.x + fx * 8, 1.6, car.z + fz * 8);
+  const desired = new THREE.Vector3(car.x - fx * 12, 5.5, car.z - fz * 12);
+  camera.position.lerp(desired, 1 - Math.exp(-dt * 5));
+  const lookTarget = new THREE.Vector3(car.x + fx * 10, 1.6, car.z + fz * 10);
   camLook.lerp(lookTarget, 1 - Math.exp(-dt * 8));
   camera.lookAt(camLook);
+  // speed FOV kick
+  const targetFov = 68 + Math.min(12, Math.abs(car.speed) * 0.16);
+  if (Math.abs(camera.fov - targetFov) > 0.1) {
+    camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 4);
+    camera.updateProjectionMatrix();
+  }
 }
 
 function lerpAngle(a, b, t) {
@@ -752,15 +958,39 @@ function updateRemoteCars(dt) {
 }
 
 // ============================================================
-// Main loop
+// Boot
 // ============================================================
+async function loadTracks() {
+  try {
+    const res = await fetch('/tracks.json?' + Date.now());
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (Array.isArray(data.tracks) && data.tracks.length) {
+      TRACKS = data.tracks;
+      // prefer Monza as default (classic), else first
+      const def = TRACKS.find(t => t.id === 'monza') || TRACKS[0];
+      selectedTrackId = selectedTrackId || def.id;
+    }
+  } catch (err) {
+    console.warn('tracks.json unavailable, using demo track', err);
+    TRACKS = [DEFAULT_TRACK];
+    selectedTrackId = 'demo';
+  }
+}
+
+(async () => {
+  await loadTracks();
+  buildTrack(TRACKS.find(t => t.id === currentTrackId()) || TRACKS[0]);
+  buildWorld();
+})();
+
 let lastT = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - lastT) / 1000);
   lastT = now;
   updateLocalCar(dt);
   updateRemoteCars(dt);
-  renderer.render(scene, camera);
+  if (T) renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
@@ -771,6 +1001,6 @@ window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
-// Idle attract camera before joining
+// Idle attract camera
 camera.position.set(0, 60, -80);
 camera.lookAt(0, 0, 90);

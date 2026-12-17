@@ -48,6 +48,21 @@ function client(name) {
   try { await b.waitFor('countdown', 700); rejected = false; } catch { /* timeout = correctly rejected */ }
   check('non-host start rejected', rejected);
 
+  // track selection: host picks, everyone sees it; non-host cannot
+  b.send({ type: 'selectTrack', id: 'monza' });
+  await new Promise(r => setTimeout(r, 500));
+  let bGotTrack = a.inbox.some(m => m.type === 'lobby' && m.trackId === 'monza');
+  check('non-host selectTrack ignored', !bGotTrack);
+
+  a.send({ type: 'selectTrack', id: 'spa' });
+  let lobbyTrack = null;
+  const deadline = Date.now() + 5000;
+  while (Date.now() < deadline && !lobbyTrack) {
+    lobbyTrack = [...a.inbox].reverse().find(m => m.type === 'lobby' && m.trackId === 'spa');
+    if (!lobbyTrack) await new Promise(r => setTimeout(r, 100));
+  }
+  check('host selectTrack broadcasts', !!lobbyTrack);
+
   a.send({ type: 'start' });
   const cd = await a.waitFor('countdown');
   check('countdown starts', cd.n === 3);
