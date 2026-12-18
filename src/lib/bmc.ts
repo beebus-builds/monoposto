@@ -79,7 +79,7 @@ function onKey(e: KeyboardEvent): void {
  * Opens the tip popup, loading its script on the first press.
  * @param description the line under the name in the popup, in the page's language
  */
-export function openBmcPopup(description = "Keep LibreCorsa free and its servers running"): void {
+export function openBmcPopup(description = "Keep Octane Union free and its servers running"): void {
   const button = document.getElementById("bmc-wbtn");
   if (button) {
     button.click();

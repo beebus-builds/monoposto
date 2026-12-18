@@ -35,7 +35,7 @@ const RISE_SOURCE: ModelSource = {
   license: "All rights reserved",
   licenseUrl: `${REPO_URL}/blob/main/docs/licenses/rise-motordrome.md`,
   note: "Built for LibreCorsa and released for Assetto Corsa on OverTake, the only two games it may be played in. Its trees are the acacia by evolveduk and the shrub by Natural_Disbuster, both CC BY 4.0.",
-  support: { url: SUPPORT_URL, via: "Buy Me a Coffee" },
+  support: { url: SUPPORT_URL, via: "GitHub Sponsors" },
 };
 
 /** A car's source: the credited modder's work first, and the model's own origin after it when that is someone else's */

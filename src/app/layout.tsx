@@ -64,7 +64,7 @@ export const metadata: Metadata = {
     "WebGL",
   ],
   authors: [{ name: "KhazP", url: "https://github.com/KhazP" }],
-  creator: "KhazP",
+  creator: "beebus-builds",
   category: "games",
   // The patch notes as RSS (src/app/feed.xml): pages with their own alternates leave it to the home page
   alternates: { canonical: "/", types: { "application/rss+xml": [{ url: "/feed.xml", title: "Octane Union: What's new" }] } },
