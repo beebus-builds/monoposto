@@ -4,6 +4,98 @@
     {
       "id": "octaneunion.bonneville-1958",
       "hash": "758686207e7d2e84165b69462bb542443b205dd813f1ce1149a099d4554a809d"
+    },
+    {
+      "id": "sd.22mp1-sector-mcl36",
+      "hash": "20f3669039b0a87af0ad90c56757ee472c333a43f9bc94443621f4a93ebe07ce"
+    },
+    {
+      "id": "sd.23mp1-archer-amr23",
+      "hash": "34f3480605b47d746e5b30dd790d5b43693362de005feaaba97ddf309f94ce79"
+    },
+    {
+      "id": "sd.23mp1-cavallo-sc23",
+      "hash": "417d7fde8b58f4df6dc7202f1343a831d1f3f748f0c180bddcb9083b23eea6e0"
+    },
+    {
+      "id": "sd.23mp1-conner-mcl37",
+      "hash": "c86f5ff7d5d8c6d1b3ddf5464dc17cee368b9650c2163ae1168e9540be53155c"
+    },
+    {
+      "id": "sd.23mp1-gammachevre-gc04",
+      "hash": "f0f5fa6d94ba7d94b66696f8b4a2f7b92ad057cfcff6c973975c7bff7abeb374"
+    },
+    {
+      "id": "sd.23mp1-konijn-vf23",
+      "hash": "084465fe59bc6c68b0d849014e6acb52af767fb3d9687d551a76faf2261a6f63"
+    },
+    {
+      "id": "sd.23mp1-milano-c43",
+      "hash": "e4adcd9cca430f93affda08ce84451f7c09f066cc4bfa868d29ec235d0db3e51"
+    },
+    {
+      "id": "sd.23mp1-scarletgoat-sg19",
+      "hash": "a24632980062fba2115ce097364756e01bad1db45c8944c5c6aa1643803e7e0b"
+    },
+    {
+      "id": "sd.23mp1-silber-w14",
+      "hash": "d831a4f0acf9b98c9d66dc98829dc7a5614ba8c40c4d003cd384fb2ff9d64bfa"
+    },
+    {
+      "id": "sd.23mp1-vosges-v523",
+      "hash": "759da40e1076e83d68fd608ad7efc26929a4b320a3a4c3e92e2da9d6393fbeed"
+    },
+    {
+      "id": "sd.23mp1-wilton-fw45",
+      "hash": "bd86a27fc32c76c0a06b8ec39911f68493afdddafaaced77a2a829f7df0b8567"
+    },
+    {
+      "id": "sd.36gp-milano-12c36",
+      "hash": "468fb341994168f1c6db2a95ae91463665f17a080a7eff0b639a6f7ceb9eeeab"
+    },
+    {
+      "id": "sd.36gp-silber-w25b",
+      "hash": "87f71154d17416379cd2262ea14160114d766446738570d73eefba6b7de69ea3"
+    },
+    {
+      "id": "sd.36gp-tridenti-6c34",
+      "hash": "d791020bd79d1a537c88d13df71f8493ce34f75113025112138f3141aaea1ab3"
+    },
+    {
+      "id": "sd.36gp-tridenti-v8ri",
+      "hash": "cd57ef38f6098bcedd2afba0d3d17b088be62c7b67f2b93c1cc0926acc8b2af3"
+    },
+    {
+      "id": "sd.67gp-kuiper-t81",
+      "hash": "0dc25162af2a73fa74b59f9bcd1c49ef1610ee2ec2bba137d89e208de8ac4923"
+    },
+    {
+      "id": "sd.ls2-boxer-96rsr",
+      "hash": "991929b36a7dc7e4e10f70437c9345b21223d9017837fd1c5b93cb870fc7af94"
+    },
+    {
+      "id": "sd.ls2-cavallo-360r",
+      "hash": "960c1d751fe7bec758e513f7ea52bc3acdbbe0b96a3493f6ca8404bd3c43aab9"
+    },
+    {
+      "id": "sd.mpa11-murasama-v41",
+      "hash": "836d7afb534ead5e60e68e529b8ae0c1783003ed2bde82373ffa0a60a5efd307"
+    },
+    {
+      "id": "sd.mpa12-deckard",
+      "hash": "2df54c888bd5c74519dda324de11d717915d4d4286204bb31a0d8b89ccc5e93e"
+    },
+    {
+      "id": "sd.mpa12-murasama",
+      "hash": "e9ecb108b76f2f14c476eb44817af340d148be0b119dcaf16625d0d24a33e62d"
+    },
+    {
+      "id": "sd.mpa12-spirit",
+      "hash": "15a8111714bb78152810495527f8a8ddfe6ce828729328c73bc2aed49f5d78fa"
+    },
+    {
+      "id": "sd.sc-boxer-96",
+      "hash": "64b4748278408629ca0cde835e6c3649fd6c97e849a29e0d1e32f5788b47707c"
     }
   ]
 }

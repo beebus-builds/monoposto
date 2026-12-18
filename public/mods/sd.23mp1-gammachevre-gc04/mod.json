@@ -1,0 +1,74 @@
+{
+  "format": 1,
+  "id": "sd.23mp1-gammachevre-gc04",
+  "name": "GammaChevre GC 04 (Speed Dreams)",
+  "version": "1.0.0",
+  "description": "GammaChevre GC 04, a 23MP1 car from Speed Dreams, converted with its liveries and sound; physics on the f12026-car model.",
+  "credit": {
+    "author": "Peter Collings, W-E-C, June Ravenmoon, Leillo1975",
+    "license": "Free Art License 1.3, GNU GPL 2.0 or later",
+    "url": "https://forge.a-lec.org/speed-dreams/23mp1-gammachevre-gc04/src/commit/95412be5941cb828def68bdd621b232304d8724e",
+    "authorUrl": "https://www.speed-dreams.net/",
+    "licenseUrl": "https://artlibre.org/licence/lal/en/",
+    "note": "Speed Dreams' GammaChevre GC 04, converted to LibreCorsa (model, liveries, sound and physics on the f12026-car model)."
+  },
+  "cars": [
+    {
+      "id": "gammachevre-gc04",
+      "title": "GammaChevre GC 04",
+      "sub": "2023 · 1.6 L V6 · rear-wheel drive",
+      "badge": "04",
+      "classId": "f1",
+      "year": 2023,
+      "physics": {
+        "base": "f12026-car",
+        "file": "cars/gammachevre-gc04/physics.json"
+      },
+      "model": "cars/gammachevre-gc04/gammachevre-gc04.glb",
+      "bodyPlan": [
+        [
+          0,
+          2.87
+        ],
+        [
+          0.91,
+          2.66
+        ],
+        [
+          0.93,
+          2.51
+        ],
+        [
+          0.61,
+          -2.56
+        ],
+        [
+          0,
+          -2.56
+        ]
+      ],
+      "skins": [
+        {
+          "id": "standard",
+          "name": "Standard",
+          "swatch": [
+            "#f8f8f8",
+            "#282828"
+          ]
+        }
+      ],
+      "sound": {
+        "dir": "cars/gammachevre-gc04/audio",
+        "limiterRpm": 15500
+      },
+      "credit": {
+        "author": "Peter Collings, W-E-C, June Ravenmoon, Leillo1975",
+        "license": "Free Art License 1.3, GNU GPL 2.0 or later",
+        "url": "https://forge.a-lec.org/speed-dreams/23mp1-gammachevre-gc04/src/commit/95412be5941cb828def68bdd621b232304d8724e",
+        "authorUrl": "https://www.speed-dreams.net/",
+        "licenseUrl": "https://artlibre.org/licence/lal/en/",
+        "note": "Speed Dreams' GammaChevre GC 04, converted to LibreCorsa (model, liveries, sound and physics on the f12026-car model)."
+      }
+    }
+  ]
+}

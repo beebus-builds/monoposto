@@ -1,0 +1,74 @@
+{
+  "format": 1,
+  "id": "sd.22mp1-sector-mcl36",
+  "name": "Sector MCL36 (Speed Dreams)",
+  "version": "1.0.0",
+  "description": "Sector MCL36, a 22MP1 car from Speed Dreams, converted with its liveries and sound; physics on the f12026-car model.",
+  "credit": {
+    "author": "Peter Collings",
+    "license": "Free Art License 1.3, GNU GPL 2.0 or later",
+    "url": "https://forge.a-lec.org/speed-dreams/22mp1-sector-mcl36/src/commit/34229dbd04f2986ae5c3d278682d8e3f2f033af1",
+    "authorUrl": "https://www.speed-dreams.net/",
+    "licenseUrl": "https://artlibre.org/licence/lal/en/",
+    "note": "Speed Dreams' Sector MCL36, converted to LibreCorsa (model, liveries, sound and physics on the f12026-car model)."
+  },
+  "cars": [
+    {
+      "id": "sector-mcl36",
+      "title": "Sector MCL36",
+      "sub": "2022 · 1.6 L V6 · rear-wheel drive",
+      "badge": "MCL36",
+      "classId": "f1",
+      "year": 2022,
+      "physics": {
+        "base": "f12026-car",
+        "file": "cars/sector-mcl36/physics.json"
+      },
+      "model": "cars/sector-mcl36/sector-mcl36.glb",
+      "bodyPlan": [
+        [
+          0,
+          3.06
+        ],
+        [
+          0.97,
+          2.56
+        ],
+        [
+          0.97,
+          2.37
+        ],
+        [
+          0.56,
+          -2.41
+        ],
+        [
+          0,
+          -2.41
+        ]
+      ],
+      "skins": [
+        {
+          "id": "standard",
+          "name": "Standard",
+          "swatch": [
+            "#c84808",
+            "#082888"
+          ]
+        }
+      ],
+      "sound": {
+        "dir": "cars/sector-mcl36/audio",
+        "limiterRpm": 15500
+      },
+      "credit": {
+        "author": "Peter Collings",
+        "license": "Free Art License 1.3, GNU GPL 2.0 or later",
+        "url": "https://forge.a-lec.org/speed-dreams/22mp1-sector-mcl36/src/commit/34229dbd04f2986ae5c3d278682d8e3f2f033af1",
+        "authorUrl": "https://www.speed-dreams.net/",
+        "licenseUrl": "https://artlibre.org/licence/lal/en/",
+        "note": "Speed Dreams' Sector MCL36, converted to LibreCorsa (model, liveries, sound and physics on the f12026-car model)."
+      }
+    }
+  ]
+}

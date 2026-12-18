@@ -1,0 +1,74 @@
+{
+  "format": 1,
+  "id": "sd.23mp1-scarletgoat-sg19",
+  "name": "Scarlet Goat SG-19 (Speed Dreams)",
+  "version": "1.0.0",
+  "description": "Scarlet Goat SG-19, a 23MP1 car from Speed Dreams, converted with its liveries and sound; physics on the f12026-car model.",
+  "credit": {
+    "author": "Peter Collings, W-E-C, June Ravenmoon, Leillo1975",
+    "license": "Free Art License 1.3, GNU GPL 2.0 or later",
+    "url": "https://forge.a-lec.org/speed-dreams/23mp1-scarletgoat-sg19/src/commit/999bbb36ea2d53a65717423e181a24d1ac936ef0",
+    "authorUrl": "https://www.speed-dreams.net/",
+    "licenseUrl": "https://artlibre.org/licence/lal/en/",
+    "note": "Speed Dreams' Scarlet Goat SG-19, converted to LibreCorsa (model, liveries, sound and physics on the f12026-car model)."
+  },
+  "cars": [
+    {
+      "id": "scarletgoat-sg19",
+      "title": "Scarlet Goat SG-19",
+      "sub": "2023 · 1.6 L V6 · rear-wheel drive",
+      "badge": "SG-19",
+      "classId": "f1",
+      "year": 2023,
+      "physics": {
+        "base": "f12026-car",
+        "file": "cars/scarletgoat-sg19/physics.json"
+      },
+      "model": "cars/scarletgoat-sg19/scarletgoat-sg19.glb",
+      "bodyPlan": [
+        [
+          0,
+          2.87
+        ],
+        [
+          0.91,
+          2.66
+        ],
+        [
+          0.93,
+          2.51
+        ],
+        [
+          0.61,
+          -2.56
+        ],
+        [
+          0,
+          -2.56
+        ]
+      ],
+      "skins": [
+        {
+          "id": "standard",
+          "name": "Standard",
+          "swatch": [
+            "#080808",
+            "#383838"
+          ]
+        }
+      ],
+      "sound": {
+        "dir": "cars/scarletgoat-sg19/audio",
+        "limiterRpm": 15500
+      },
+      "credit": {
+        "author": "Peter Collings, W-E-C, June Ravenmoon, Leillo1975",
+        "license": "Free Art License 1.3, GNU GPL 2.0 or later",
+        "url": "https://forge.a-lec.org/speed-dreams/23mp1-scarletgoat-sg19/src/commit/999bbb36ea2d53a65717423e181a24d1ac936ef0",
+        "authorUrl": "https://www.speed-dreams.net/",
+        "licenseUrl": "https://artlibre.org/licence/lal/en/",
+        "note": "Speed Dreams' Scarlet Goat SG-19, converted to LibreCorsa (model, liveries, sound and physics on the f12026-car model)."
+      }
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "format": 1,
+  "id": "sd.36gp-silber-w25b",
+  "name": "Silber W25B (Speed Dreams)",
+  "version": "1.0.0",
+  "description": "Silber W25B, a 36GP car from Speed Dreams, converted with its liveries and sound; physics on the f1-2007 model.",
+  "credit": {
+    "author": "Andrew Sumner",
+    "license": "Free Art License 1.3, GNU GPL 2.0 or later",
+    "url": "https://forge.a-lec.org/speed-dreams/36gp-silber-w25b/src/commit/fac3097edc2753cd92efe8711c0d0f5a443edf78",
+    "authorUrl": "https://www.speed-dreams.net/",
+    "licenseUrl": "https://artlibre.org/licence/lal/en/",
+    "note": "Speed Dreams' Silber W25B, converted to LibreCorsa (model, liveries, sound and physics on the f1-2007 model)."
+  },
+  "cars": [
+    {
+      "id": "36gp-silber-w25b",
+      "title": "Silber W25B",
+      "sub": "1936 · 4.0 L straight-8 · rear-wheel drive",
+      "badge": "W25B",
+      "classId": "classic",
+      "year": 1936,
+      "physics": {
+        "base": "f1-2007",
+        "file": "cars/36gp-silber-w25b/physics.json"
+      },
+      "model": "cars/36gp-silber-w25b/36gp-silber-w25b.glb",
+      "bodyPlan": [
+        [
+          0,
+          1.79
+        ],
+        [
+          0.67,
+          1.58
+        ],
+        [
+          0.67,
+          1.5
+        ],
+        [
+          0.67,
+          -1.49
+        ],
+        [
+          0,
+          -2.53
+        ]
+      ],
+      "skins": [
+        {
+          "id": "standard",
+          "name": "Standard",
+          "swatch": [
+            "#686878",
+            "#383838"
+          ]
+        }
+      ],
+      "sound": {
+        "dir": "cars/36gp-silber-w25b/audio",
+        "limiterRpm": 7500
+      },
+      "credit": {
+        "author": "Andrew Sumner",
+        "license": "Free Art License 1.3, GNU GPL 2.0 or later",
+        "url": "https://forge.a-lec.org/speed-dreams/36gp-silber-w25b/src/commit/fac3097edc2753cd92efe8711c0d0f5a443edf78",
+        "authorUrl": "https://www.speed-dreams.net/",
+        "licenseUrl": "https://artlibre.org/licence/lal/en/",
+        "note": "Speed Dreams' Silber W25B, converted to LibreCorsa (model, liveries, sound and physics on the f1-2007 model)."
+      }
+    }
+  ]
+}

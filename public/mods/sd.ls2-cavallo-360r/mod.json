@@ -1,0 +1,106 @@
+{
+  "format": 1,
+  "id": "sd.ls2-cavallo-360r",
+  "name": "Cavallo 360-R (Speed Dreams)",
+  "version": "1.0.0",
+  "description": "Cavallo 360-R, a LS-GT2 car from Speed Dreams, converted with its liveries and sound; physics on the amg-gt3 model.",
+  "credit": {
+    "author": "Eric Espie, Jean-Christophe Durieu, Bernhard Wymann, Olaf Saßnick and others",
+    "license": "Free Art License 1.3, GNU GPL 2.0 or later",
+    "url": "https://forge.a-lec.org/speed-dreams/ls2-cavallo-360r/src/commit/3e919c2272ebdc40a8180d5bcc053aad7b6e0c4d",
+    "authorUrl": "https://www.speed-dreams.net/",
+    "licenseUrl": "https://artlibre.org/licence/lal/en/",
+    "note": "Speed Dreams' Cavallo 360-R, converted to LibreCorsa (model, liveries, sound and physics on the amg-gt3 model)."
+  },
+  "cars": [
+    {
+      "id": "ls2-cavallo-360r",
+      "title": "Cavallo 360-R",
+      "sub": "2010 · 3.6 L V8 · rear-wheel drive",
+      "badge": "360-R",
+      "classId": "gt3",
+      "year": 2010,
+      "physics": {
+        "base": "amg-gt3",
+        "file": "cars/ls2-cavallo-360r/physics.json"
+      },
+      "model": "cars/ls2-cavallo-360r/ls2-cavallo-360r.glb",
+      "bodyPlan": [
+        [
+          0,
+          2.32
+        ],
+        [
+          0.43,
+          2.26
+        ],
+        [
+          0.84,
+          2.06
+        ],
+        [
+          1.02,
+          1.63
+        ],
+        [
+          1.03,
+          1.21
+        ],
+        [
+          0.97,
+          -1.41
+        ],
+        [
+          0.88,
+          -1.88
+        ],
+        [
+          0.27,
+          -2.12
+        ],
+        [
+          0,
+          -2.12
+        ]
+      ],
+      "skins": [
+        {
+          "id": "standard",
+          "name": "Standard",
+          "swatch": [
+            "#b80808",
+            "#282828"
+          ]
+        },
+        {
+          "id": "ryou",
+          "name": "Ryou",
+          "swatch": [
+            "#c80838",
+            "#181818"
+          ]
+        },
+        {
+          "id": "ryou2",
+          "name": "Ryou2",
+          "swatch": [
+            "#c80838",
+            "#181818"
+          ]
+        }
+      ],
+      "sound": {
+        "dir": "cars/ls2-cavallo-360r/audio",
+        "limiterRpm": 9500
+      },
+      "credit": {
+        "author": "Eric Espie, Jean-Christophe Durieu, Bernhard Wymann, Olaf Saßnick and others",
+        "license": "Free Art License 1.3, GNU GPL 2.0 or later",
+        "url": "https://forge.a-lec.org/speed-dreams/ls2-cavallo-360r/src/commit/3e919c2272ebdc40a8180d5bcc053aad7b6e0c4d",
+        "authorUrl": "https://www.speed-dreams.net/",
+        "licenseUrl": "https://artlibre.org/licence/lal/en/",
+        "note": "Speed Dreams' Cavallo 360-R, converted to LibreCorsa (model, liveries, sound and physics on the amg-gt3 model)."
+      }
+    }
+  ]
+}

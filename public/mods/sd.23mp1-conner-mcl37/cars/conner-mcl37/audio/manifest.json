@@ -1,0 +1,216 @@
+{
+  "source": "Speed Dreams: 23mp1-conner-mcl37 (renault-v10.wav)",
+  "sampleRate": 48000,
+  "loopSeconds": 2.0,
+  "engine": {
+    "ext": [
+      {
+        "file": "engine_ext_on_4000.ogg",
+        "layer": "on",
+        "rpm": 4000,
+        "channels": 1,
+        "rms": 0.0885
+      },
+      {
+        "file": "engine_ext_off_4000.ogg",
+        "layer": "off",
+        "rpm": 4000,
+        "channels": 1,
+        "rms": 0.0613
+      },
+      {
+        "file": "engine_ext_on_6900.ogg",
+        "layer": "on",
+        "rpm": 6900,
+        "channels": 1,
+        "rms": 0.1007
+      },
+      {
+        "file": "engine_ext_off_6900.ogg",
+        "layer": "off",
+        "rpm": 6900,
+        "channels": 1,
+        "rms": 0.0639
+      },
+      {
+        "file": "engine_ext_on_9800.ogg",
+        "layer": "on",
+        "rpm": 9800,
+        "channels": 1,
+        "rms": 0.1225
+      },
+      {
+        "file": "engine_ext_off_9800.ogg",
+        "layer": "off",
+        "rpm": 9800,
+        "channels": 1,
+        "rms": 0.0683
+      },
+      {
+        "file": "engine_ext_on_12600.ogg",
+        "layer": "on",
+        "rpm": 12600,
+        "channels": 1,
+        "rms": 0.1581
+      },
+      {
+        "file": "engine_ext_off_12600.ogg",
+        "layer": "off",
+        "rpm": 12600,
+        "channels": 1,
+        "rms": 0.0743
+      },
+      {
+        "file": "engine_ext_on_15500.ogg",
+        "layer": "on",
+        "rpm": 15500,
+        "channels": 1,
+        "rms": 0.22
+      },
+      {
+        "file": "engine_ext_off_15500.ogg",
+        "layer": "off",
+        "rpm": 15500,
+        "channels": 1,
+        "rms": 0.083
+      }
+    ],
+    "int": [
+      {
+        "file": "engine_ext_on_4000.ogg",
+        "layer": "on",
+        "rpm": 4000,
+        "channels": 1,
+        "rms": 0.0885
+      },
+      {
+        "file": "engine_ext_off_4000.ogg",
+        "layer": "off",
+        "rpm": 4000,
+        "channels": 1,
+        "rms": 0.0613
+      },
+      {
+        "file": "engine_ext_on_6900.ogg",
+        "layer": "on",
+        "rpm": 6900,
+        "channels": 1,
+        "rms": 0.1007
+      },
+      {
+        "file": "engine_ext_off_6900.ogg",
+        "layer": "off",
+        "rpm": 6900,
+        "channels": 1,
+        "rms": 0.0639
+      },
+      {
+        "file": "engine_ext_on_9800.ogg",
+        "layer": "on",
+        "rpm": 9800,
+        "channels": 1,
+        "rms": 0.1225
+      },
+      {
+        "file": "engine_ext_off_9800.ogg",
+        "layer": "off",
+        "rpm": 9800,
+        "channels": 1,
+        "rms": 0.0683
+      },
+      {
+        "file": "engine_ext_on_12600.ogg",
+        "layer": "on",
+        "rpm": 12600,
+        "channels": 1,
+        "rms": 0.1581
+      },
+      {
+        "file": "engine_ext_off_12600.ogg",
+        "layer": "off",
+        "rpm": 12600,
+        "channels": 1,
+        "rms": 0.0743
+      },
+      {
+        "file": "engine_ext_on_15500.ogg",
+        "layer": "on",
+        "rpm": 15500,
+        "channels": 1,
+        "rms": 0.22
+      },
+      {
+        "file": "engine_ext_off_15500.ogg",
+        "layer": "off",
+        "rpm": 15500,
+        "channels": 1,
+        "rms": 0.083
+      }
+    ]
+  },
+  "turbo": [],
+  "transmission": [],
+  "oneshots": [
+    {
+      "file": "oneshot_limiter.ogg",
+      "role": "limiter",
+      "channels": 1,
+      "seconds": 0.88,
+      "peak": 0.78
+    }
+  ],
+  "throttleCurve": {
+    "ext": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.1,
+        0.25
+      ],
+      [
+        0.25,
+        0.55
+      ],
+      [
+        0.5,
+        0.82
+      ],
+      [
+        0.75,
+        0.94
+      ],
+      [
+        1.0,
+        1.0
+      ]
+    ],
+    "int": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.1,
+        0.28
+      ],
+      [
+        0.25,
+        0.58
+      ],
+      [
+        0.5,
+        0.84
+      ],
+      [
+        0.75,
+        0.95
+      ],
+      [
+        1.0,
+        1.0
+      ]
+    ]
+  }
+}

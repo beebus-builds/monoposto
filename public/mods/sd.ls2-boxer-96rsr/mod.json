@@ -1,0 +1,102 @@
+{
+  "format": 1,
+  "id": "sd.ls2-boxer-96rsr",
+  "name": "Boxer 96 LS-RSR (Speed Dreams)",
+  "version": "1.0.0",
+  "description": "Boxer 96 LS-RSR, a LS-GT2 car from Speed Dreams, converted with its liveries and sound; physics on the amg-gt3 model.",
+  "credit": {
+    "author": "Eric Espie, Jean-Christophe Durieu, Olaf Sa�ick, Bernhard Wymann and others",
+    "license": "Free Art License 1.3, GNU GPL 2.0 or later",
+    "url": "https://forge.a-lec.org/speed-dreams/ls2-boxer-96rsr/src/commit/ad13e0968939bf7f43b32c8507e159b563bd0bca",
+    "authorUrl": "https://www.speed-dreams.net/",
+    "licenseUrl": "https://artlibre.org/licence/lal/en/",
+    "note": "Speed Dreams' Boxer 96 LS-RSR, converted to LibreCorsa (model, liveries, sound and physics on the amg-gt3 model)."
+  },
+  "cars": [
+    {
+      "id": "ls2-boxer-96rsr",
+      "title": "Boxer 96 LS-RSR",
+      "sub": "2010 · 3.6 L flat-6 · rear-wheel drive",
+      "badge": "LS-RSR",
+      "classId": "gt3",
+      "year": 2010,
+      "physics": {
+        "base": "amg-gt3",
+        "file": "cars/ls2-boxer-96rsr/physics.json"
+      },
+      "model": "cars/ls2-boxer-96rsr/ls2-boxer-96rsr.glb",
+      "bodyPlan": [
+        [
+          0,
+          2.15
+        ],
+        [
+          0.68,
+          2
+        ],
+        [
+          0.92,
+          1.57
+        ],
+        [
+          0.96,
+          -0.82
+        ],
+        [
+          0.95,
+          -1.55
+        ],
+        [
+          0.71,
+          -2.02
+        ],
+        [
+          0.54,
+          -2.22
+        ],
+        [
+          0,
+          -2.28
+        ]
+      ],
+      "skins": [
+        {
+          "id": "standard",
+          "name": "Standard",
+          "swatch": [
+            "#083878",
+            "#181818"
+          ]
+        },
+        {
+          "id": "moemoe",
+          "name": "Moemoe",
+          "swatch": [
+            "#e8e8e8",
+            "#181818"
+          ]
+        },
+        {
+          "id": "moemoe2",
+          "name": "Moemoe2",
+          "swatch": [
+            "#e8e8e8",
+            "#181818"
+          ]
+        }
+      ],
+      "sound": {
+        "dir": "cars/ls2-boxer-96rsr/audio",
+        "limiterRpm": 8750
+      },
+      "credit": {
+        "author": "Eric Espie, Jean-Christophe Durieu, Olaf Sa�ick, Bernhard Wymann and others",
+        "license": "Free Art License 1.3, GNU GPL 2.0 or later",
+        "url": "https://forge.a-lec.org/speed-dreams/ls2-boxer-96rsr/src/commit/ad13e0968939bf7f43b32c8507e159b563bd0bca",
+        "authorUrl": "https://www.speed-dreams.net/",
+        "licenseUrl": "https://artlibre.org/licence/lal/en/",
+        "note": "Speed Dreams' Boxer 96 LS-RSR, converted to LibreCorsa (model, liveries, sound and physics on the amg-gt3 model)."
+      }
+    }
+  ]
+}

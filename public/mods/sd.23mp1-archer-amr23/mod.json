@@ -1,0 +1,74 @@
+{
+  "format": 1,
+  "id": "sd.23mp1-archer-amr23",
+  "name": "Archer AMR 23 (Speed Dreams)",
+  "version": "1.0.0",
+  "description": "Archer AMR 23, a 23MP1 car from Speed Dreams, converted with its liveries and sound; physics on the f12026-car model.",
+  "credit": {
+    "author": "Peter Collings, W-E-C",
+    "license": "Free Art License 1.3, GNU GPL 2.0 or later",
+    "url": "https://forge.a-lec.org/speed-dreams/23mp1-archer-amr23/src/commit/0991264a9c5e1c42b2072b85c185cf0c3dcb617a",
+    "authorUrl": "https://www.speed-dreams.net/",
+    "licenseUrl": "https://artlibre.org/licence/lal/en/",
+    "note": "Speed Dreams' Archer AMR 23, converted to LibreCorsa (model, liveries, sound and physics on the f12026-car model)."
+  },
+  "cars": [
+    {
+      "id": "archer-amr23",
+      "title": "Archer AMR 23",
+      "sub": "2023 · 1.6 L V6 · rear-wheel drive",
+      "badge": "23",
+      "classId": "f1",
+      "year": 2023,
+      "physics": {
+        "base": "f12026-car",
+        "file": "cars/archer-amr23/physics.json"
+      },
+      "model": "cars/archer-amr23/archer-amr23.glb",
+      "bodyPlan": [
+        [
+          0,
+          2.87
+        ],
+        [
+          0.91,
+          2.66
+        ],
+        [
+          0.93,
+          2.51
+        ],
+        [
+          0.61,
+          -2.56
+        ],
+        [
+          0,
+          -2.56
+        ]
+      ],
+      "skins": [
+        {
+          "id": "standard",
+          "name": "Standard",
+          "swatch": [
+            "#083838",
+            "#585858"
+          ]
+        }
+      ],
+      "sound": {
+        "dir": "cars/archer-amr23/audio",
+        "limiterRpm": 15500
+      },
+      "credit": {
+        "author": "Peter Collings, W-E-C",
+        "license": "Free Art License 1.3, GNU GPL 2.0 or later",
+        "url": "https://forge.a-lec.org/speed-dreams/23mp1-archer-amr23/src/commit/0991264a9c5e1c42b2072b85c185cf0c3dcb617a",
+        "authorUrl": "https://www.speed-dreams.net/",
+        "licenseUrl": "https://artlibre.org/licence/lal/en/",
+        "note": "Speed Dreams' Archer AMR 23, converted to LibreCorsa (model, liveries, sound and physics on the f12026-car model)."
+      }
+    }
+  ]
+}

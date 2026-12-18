@@ -1,0 +1,74 @@
+{
+  "format": 1,
+  "id": "sd.23mp1-cavallo-sc23",
+  "name": "Cavallo sc23 (Speed Dreams)",
+  "version": "1.0.0",
+  "description": "Cavallo sc23, a 23MP1 car from Speed Dreams, converted with its liveries and sound; physics on the f12026-car model.",
+  "credit": {
+    "author": "Peter Collings, W-E-C, June Ravenmoon, Leillo1975",
+    "license": "Free Art License 1.3, GNU GPL 2.0 or later",
+    "url": "https://forge.a-lec.org/speed-dreams/23mp1-cavallo-sc23/src/commit/ea2a766bead62d375b50d402708fe222e3e9744a",
+    "authorUrl": "https://www.speed-dreams.net/",
+    "licenseUrl": "https://artlibre.org/licence/lal/en/",
+    "note": "Speed Dreams' Cavallo sc23, converted to LibreCorsa (model, liveries, sound and physics on the f12026-car model)."
+  },
+  "cars": [
+    {
+      "id": "cavallo-sc23",
+      "title": "Cavallo sc23",
+      "sub": "2023 · 1.6 L V6 · rear-wheel drive",
+      "badge": "sc23",
+      "classId": "f1",
+      "year": 2023,
+      "physics": {
+        "base": "f12026-car",
+        "file": "cars/cavallo-sc23/physics.json"
+      },
+      "model": "cars/cavallo-sc23/cavallo-sc23.glb",
+      "bodyPlan": [
+        [
+          0,
+          2.87
+        ],
+        [
+          0.91,
+          2.66
+        ],
+        [
+          0.93,
+          2.51
+        ],
+        [
+          0.61,
+          -2.56
+        ],
+        [
+          0,
+          -2.56
+        ]
+      ],
+      "skins": [
+        {
+          "id": "standard",
+          "name": "Standard",
+          "swatch": [
+            "#b80808",
+            "#282828"
+          ]
+        }
+      ],
+      "sound": {
+        "dir": "cars/cavallo-sc23/audio",
+        "limiterRpm": 15500
+      },
+      "credit": {
+        "author": "Peter Collings, W-E-C, June Ravenmoon, Leillo1975",
+        "license": "Free Art License 1.3, GNU GPL 2.0 or later",
+        "url": "https://forge.a-lec.org/speed-dreams/23mp1-cavallo-sc23/src/commit/ea2a766bead62d375b50d402708fe222e3e9744a",
+        "authorUrl": "https://www.speed-dreams.net/",
+        "licenseUrl": "https://artlibre.org/licence/lal/en/",
+        "note": "Speed Dreams' Cavallo sc23, converted to LibreCorsa (model, liveries, sound and physics on the f12026-car model)."
+      }
+    }
+  ]
+}

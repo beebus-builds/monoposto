@@ -1,0 +1,216 @@
+{
+  "source": "Speed Dreams: mpa12-spirit (mpa12.wav)",
+  "sampleRate": 48000,
+  "loopSeconds": 2.0,
+  "engine": {
+    "ext": [
+      {
+        "file": "engine_ext_on_3500.ogg",
+        "layer": "on",
+        "rpm": 3500,
+        "channels": 1,
+        "rms": 0.0902
+      },
+      {
+        "file": "engine_ext_off_3500.ogg",
+        "layer": "off",
+        "rpm": 3500,
+        "channels": 1,
+        "rms": 0.0616
+      },
+      {
+        "file": "engine_ext_on_5600.ogg",
+        "layer": "on",
+        "rpm": 5600,
+        "channels": 1,
+        "rms": 0.1026
+      },
+      {
+        "file": "engine_ext_off_5600.ogg",
+        "layer": "off",
+        "rpm": 5600,
+        "channels": 1,
+        "rms": 0.0644
+      },
+      {
+        "file": "engine_ext_on_7800.ogg",
+        "layer": "on",
+        "rpm": 7800,
+        "channels": 1,
+        "rms": 0.1253
+      },
+      {
+        "file": "engine_ext_off_7800.ogg",
+        "layer": "off",
+        "rpm": 7800,
+        "channels": 1,
+        "rms": 0.0688
+      },
+      {
+        "file": "engine_ext_on_9900.ogg",
+        "layer": "on",
+        "rpm": 9900,
+        "channels": 1,
+        "rms": 0.1611
+      },
+      {
+        "file": "engine_ext_off_9900.ogg",
+        "layer": "off",
+        "rpm": 9900,
+        "channels": 1,
+        "rms": 0.0748
+      },
+      {
+        "file": "engine_ext_on_12000.ogg",
+        "layer": "on",
+        "rpm": 12000,
+        "channels": 1,
+        "rms": 0.22
+      },
+      {
+        "file": "engine_ext_off_12000.ogg",
+        "layer": "off",
+        "rpm": 12000,
+        "channels": 1,
+        "rms": 0.083
+      }
+    ],
+    "int": [
+      {
+        "file": "engine_ext_on_3500.ogg",
+        "layer": "on",
+        "rpm": 3500,
+        "channels": 1,
+        "rms": 0.0902
+      },
+      {
+        "file": "engine_ext_off_3500.ogg",
+        "layer": "off",
+        "rpm": 3500,
+        "channels": 1,
+        "rms": 0.0616
+      },
+      {
+        "file": "engine_ext_on_5600.ogg",
+        "layer": "on",
+        "rpm": 5600,
+        "channels": 1,
+        "rms": 0.1026
+      },
+      {
+        "file": "engine_ext_off_5600.ogg",
+        "layer": "off",
+        "rpm": 5600,
+        "channels": 1,
+        "rms": 0.0644
+      },
+      {
+        "file": "engine_ext_on_7800.ogg",
+        "layer": "on",
+        "rpm": 7800,
+        "channels": 1,
+        "rms": 0.1253
+      },
+      {
+        "file": "engine_ext_off_7800.ogg",
+        "layer": "off",
+        "rpm": 7800,
+        "channels": 1,
+        "rms": 0.0688
+      },
+      {
+        "file": "engine_ext_on_9900.ogg",
+        "layer": "on",
+        "rpm": 9900,
+        "channels": 1,
+        "rms": 0.1611
+      },
+      {
+        "file": "engine_ext_off_9900.ogg",
+        "layer": "off",
+        "rpm": 9900,
+        "channels": 1,
+        "rms": 0.0748
+      },
+      {
+        "file": "engine_ext_on_12000.ogg",
+        "layer": "on",
+        "rpm": 12000,
+        "channels": 1,
+        "rms": 0.22
+      },
+      {
+        "file": "engine_ext_off_12000.ogg",
+        "layer": "off",
+        "rpm": 12000,
+        "channels": 1,
+        "rms": 0.083
+      }
+    ]
+  },
+  "turbo": [],
+  "transmission": [],
+  "oneshots": [
+    {
+      "file": "oneshot_limiter.ogg",
+      "role": "limiter",
+      "channels": 1,
+      "seconds": 0.88,
+      "peak": 0.78
+    }
+  ],
+  "throttleCurve": {
+    "ext": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.1,
+        0.25
+      ],
+      [
+        0.25,
+        0.55
+      ],
+      [
+        0.5,
+        0.82
+      ],
+      [
+        0.75,
+        0.94
+      ],
+      [
+        1.0,
+        1.0
+      ]
+    ],
+    "int": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.1,
+        0.28
+      ],
+      [
+        0.25,
+        0.58
+      ],
+      [
+        0.5,
+        0.84
+      ],
+      [
+        0.75,
+        0.95
+      ],
+      [
+        1.0,
+        1.0
+      ]
+    ]
+  }
+}

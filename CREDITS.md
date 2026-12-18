@@ -8,6 +8,15 @@ Octane Union is a fork of LibreCorsa. Its shipped CC-licensed content, kept with
 
 * **Test Pad circuit** (`public/tracks/ou_pad/track_data.json`, circuit id `ou_pad`): generated from code by `scripts/tracks/build-test-pad.ts` for LibreCorsa by Alp Yalay ([librecorsa/librecorsa](https://github.com/librecorsa/librecorsa)), dedicated to the public domain under [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/). Copied unmodified to ship as Octane Union's built-in circuit; its licence is in `public/tracks/ou_pad/LICENSE.md`.
 * **1958 Pontiac Bonneville Fuel Injection** (`public/mods/octaneunion.bonneville-1958/`, mod car `mod:octaneunion.bonneville-1958/bonneville-58`): licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (non-commercial, share-alike); the package's `LICENSE.md` has the details. **3D model**: "1958 Pontiac Bonneville hardtop" by **everhard** ([Sketchfab](https://sketchfab.com/3d-models/1958-pontiac-bonneville-hardtop-409f32dbd8a1482db928a5610aa21274)), CC BY 4.0. **Port, physics, engine loops and skins**: [Street Corsa Mods](https://streetcorsamods.com/), CC BY-NC-SA 4.0; engine loops CC BY 4.0. Packaged for Octane Union as a mod car, unmodified apart from its package id and notes. It is non-commercial: put no ads or payments around it.
+* **Speed Dreams cars** (`public/mods/sd.*/`, 23 packages): converted from [Speed Dreams](https://www.speed-dreams.net/) with the repository's own importer (`npm run mod -- import sd-car --fetch <car>`), keeping the source's model, liveries, engine sample and a physics patch on a built-in base. Each package holds its own `mod.json` credit, readme, `CONVERSION.md` and licence files. Licensed under the [Free Art License 1.3](https://artlibre.org/licence/lal/en/) and GNU GPL 2.0 or later (share-alike: keep the credit and the licence with any copy). The exact source revision and author list of each car are in its `mod.json`:
+  * **22MP1 (2022 F1)** on `f12026-car`: Sector MCL36 — Peter Collings.
+  * **23MP1 (2023 F1)** on `f12026-car`: Archer AMR 23, Cavallo sc23, Conner MCL37, GammaChevre GC 04, Konijn VF-23, Milano C43, Scarlet Goat SG-19, Silber W14, Vosges V523, Wilton FW45 — Peter Collings, W-E-C, June Ravenmoon, Leillo1975.
+  * **MPA11** on `f12026-car`: Murasama 2011 - 4.1TEST — W-E-C, JJSCA (Julien Schaffo).
+  * **MPA12** on `f12026-car`: Deckard MPA, Murasama 2012, Spirit DC00 — W-E-C, JJSCA (Julien Schaffo).
+  * **36GP (1936 Grand Prix)** on `f1-2007`: Milano 12c/36, Silber W25B, Tridenti 6C/34, Tridenti V8RI — Andrew Sumner.
+  * **67GP (1967 Grand Prix)** on `bmw-m1-procar`: Kuiper T81 — CHAD.
+  * **LS-GT2** on `amg-gt3`: Boxer 96 LS-RSR, Cavallo 360-R — Eric Espie, Jean-Christophe Durieu, Bernhard Wymann, Olaf Saßnick and others.
+  * **Supercars** on `vw-scirocco-gtx`: Boxer 96 — Eric Espie, Jean-Christophe Durieu, Olaf Saßnick, Bernhard Wymann and others.
 
 ## Code contributors
 

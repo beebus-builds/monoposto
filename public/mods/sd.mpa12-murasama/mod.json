@@ -1,0 +1,82 @@
+{
+  "format": 1,
+  "id": "sd.mpa12-murasama",
+  "name": "Murasama 2012 (Speed Dreams)",
+  "version": "1.0.0",
+  "description": "Murasama 2012, a MPA12 car from Speed Dreams, converted with its liveries and sound; physics on the f12026-car model.",
+  "credit": {
+    "author": "W-E-C, JJSCA (Julien Schaffo)",
+    "license": "Free Art License 1.3, GNU GPL 2.0 or later",
+    "url": "https://forge.a-lec.org/speed-dreams/mpa12-murasama/src/commit/1cf220f89416cd96ade95746e7dc71125b4a277c",
+    "authorUrl": "https://www.speed-dreams.net/",
+    "licenseUrl": "https://artlibre.org/licence/lal/en/",
+    "note": "Speed Dreams' Murasama 2012, converted to LibreCorsa (model, liveries, sound and physics on the f12026-car model)."
+  },
+  "cars": [
+    {
+      "id": "mpa12-murasama",
+      "title": "Murasama 2012",
+      "sub": "2012 · 2.2 L V6 · rear-wheel drive",
+      "badge": "2012",
+      "classId": "f1",
+      "year": 2012,
+      "physics": {
+        "base": "f12026-car",
+        "file": "cars/mpa12-murasama/physics.json"
+      },
+      "model": "cars/mpa12-murasama/mpa12-murasama.glb",
+      "bodyPlan": [
+        [
+          0,
+          2.72
+        ],
+        [
+          0.08,
+          2.68
+        ],
+        [
+          0.74,
+          1.49
+        ],
+        [
+          0.99,
+          0.51
+        ],
+        [
+          0.96,
+          -1.12
+        ],
+        [
+          0.57,
+          -2.1
+        ],
+        [
+          0,
+          -2.16
+        ]
+      ],
+      "skins": [
+        {
+          "id": "standard",
+          "name": "Standard",
+          "swatch": [
+            "#f8f8f8",
+            "#181818"
+          ]
+        }
+      ],
+      "sound": {
+        "dir": "cars/mpa12-murasama/audio",
+        "limiterRpm": 12000
+      },
+      "credit": {
+        "author": "W-E-C, JJSCA (Julien Schaffo)",
+        "license": "Free Art License 1.3, GNU GPL 2.0 or later",
+        "url": "https://forge.a-lec.org/speed-dreams/mpa12-murasama/src/commit/1cf220f89416cd96ade95746e7dc71125b4a277c",
+        "authorUrl": "https://www.speed-dreams.net/",
+        "licenseUrl": "https://artlibre.org/licence/lal/en/",
+        "note": "Speed Dreams' Murasama 2012, converted to LibreCorsa (model, liveries, sound and physics on the f12026-car model)."
+      }
+    }
+  ]
+}

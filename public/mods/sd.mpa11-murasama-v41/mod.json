@@ -1,0 +1,82 @@
+{
+  "format": 1,
+  "id": "sd.mpa11-murasama-v41",
+  "name": "Murasama 2011 - 4.1TEST (Speed Dreams)",
+  "version": "1.0.0",
+  "description": "Murasama 2011 - 4.1TEST, a MPA11 car from Speed Dreams, converted with its liveries and sound; physics on the f12026-car model.",
+  "credit": {
+    "author": "W-E-C, JJSCA (Julien Schaffo)",
+    "license": "Free Art License 1.3, GNU GPL 2.0 or later",
+    "url": "https://forge.a-lec.org/speed-dreams/mpa11-murasama-v41/src/commit/3d425d2ecd7ca3c306aab0e981254b62f4e48a38",
+    "authorUrl": "https://www.speed-dreams.net/",
+    "licenseUrl": "https://artlibre.org/licence/lal/en/",
+    "note": "Speed Dreams' Murasama 2011 - 4.1TEST, converted to LibreCorsa (model, liveries, sound and physics on the f12026-car model)."
+  },
+  "cars": [
+    {
+      "id": "murasama-v41",
+      "title": "Murasama 2011 - 4.1TEST",
+      "sub": "2011 · 3.5 L V8 · rear-wheel drive",
+      "badge": "4.1TEST",
+      "classId": "f1",
+      "year": 2011,
+      "physics": {
+        "base": "f12026-car",
+        "file": "cars/murasama-v41/physics.json"
+      },
+      "model": "cars/murasama-v41/murasama-v41.glb",
+      "bodyPlan": [
+        [
+          0,
+          2.68
+        ],
+        [
+          0.66,
+          1.63
+        ],
+        [
+          0.79,
+          0.54
+        ],
+        [
+          0.8,
+          -0.81
+        ],
+        [
+          0.8,
+          -1.14
+        ],
+        [
+          0.59,
+          -1.67
+        ],
+        [
+          0,
+          -1.99
+        ]
+      ],
+      "skins": [
+        {
+          "id": "standard",
+          "name": "Standard",
+          "swatch": [
+            "#082818",
+            "#c8c808"
+          ]
+        }
+      ],
+      "sound": {
+        "dir": "cars/murasama-v41/audio",
+        "limiterRpm": 10300
+      },
+      "credit": {
+        "author": "W-E-C, JJSCA (Julien Schaffo)",
+        "license": "Free Art License 1.3, GNU GPL 2.0 or later",
+        "url": "https://forge.a-lec.org/speed-dreams/mpa11-murasama-v41/src/commit/3d425d2ecd7ca3c306aab0e981254b62f4e48a38",
+        "authorUrl": "https://www.speed-dreams.net/",
+        "licenseUrl": "https://artlibre.org/licence/lal/en/",
+        "note": "Speed Dreams' Murasama 2011 - 4.1TEST, converted to LibreCorsa (model, liveries, sound and physics on the f12026-car model)."
+      }
+    }
+  ]
+}

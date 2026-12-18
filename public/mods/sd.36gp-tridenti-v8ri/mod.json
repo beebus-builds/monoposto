@@ -1,0 +1,78 @@
+{
+  "format": 1,
+  "id": "sd.36gp-tridenti-v8ri",
+  "name": "Tridenti V8RI (Speed Dreams)",
+  "version": "1.0.0",
+  "description": "Tridenti V8RI, a 36GP car from Speed Dreams, converted with its liveries and sound; physics on the f1-2007 model.",
+  "credit": {
+    "author": "Andrew Sumner, Andew Sumner",
+    "license": "Free Art License 1.3, GNU GPL 2.0 or later",
+    "url": "https://forge.a-lec.org/speed-dreams/36gp-tridenti-v8ri/src/commit/60ecadee6662f220e5e1854f4d5fc5f7ebdeef90",
+    "authorUrl": "https://www.speed-dreams.net/",
+    "licenseUrl": "https://artlibre.org/licence/lal/en/",
+    "note": "Speed Dreams' Tridenti V8RI, converted to LibreCorsa (model, liveries, sound and physics on the f1-2007 model)."
+  },
+  "cars": [
+    {
+      "id": "tridenti-v8ri",
+      "title": "Tridenti V8RI",
+      "sub": "1936 · 4.8 L V8 · rear-wheel drive",
+      "badge": "V8RI",
+      "classId": "classic",
+      "year": 1936,
+      "physics": {
+        "base": "f1-2007",
+        "file": "cars/tridenti-v8ri/physics.json"
+      },
+      "model": "cars/tridenti-v8ri/tridenti-v8ri.glb",
+      "bodyPlan": [
+        [
+          0,
+          2.16
+        ],
+        [
+          0.8,
+          1.86
+        ],
+        [
+          0.81,
+          1.64
+        ],
+        [
+          0.76,
+          -1.8
+        ],
+        [
+          0.59,
+          -2.44
+        ],
+        [
+          0,
+          -2.61
+        ]
+      ],
+      "skins": [
+        {
+          "id": "standard",
+          "name": "Standard",
+          "swatch": [
+            "#780808",
+            "#181818"
+          ]
+        }
+      ],
+      "sound": {
+        "dir": "cars/tridenti-v8ri/audio",
+        "limiterRpm": 7000
+      },
+      "credit": {
+        "author": "Andrew Sumner, Andew Sumner",
+        "license": "Free Art License 1.3, GNU GPL 2.0 or later",
+        "url": "https://forge.a-lec.org/speed-dreams/36gp-tridenti-v8ri/src/commit/60ecadee6662f220e5e1854f4d5fc5f7ebdeef90",
+        "authorUrl": "https://www.speed-dreams.net/",
+        "licenseUrl": "https://artlibre.org/licence/lal/en/",
+        "note": "Speed Dreams' Tridenti V8RI, converted to LibreCorsa (model, liveries, sound and physics on the f1-2007 model)."
+      }
+    }
+  ]
+}

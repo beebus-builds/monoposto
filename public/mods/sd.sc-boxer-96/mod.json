@@ -1,0 +1,122 @@
+{
+  "format": 1,
+  "id": "sd.sc-boxer-96",
+  "name": "Boxer 96 (Speed Dreams)",
+  "version": "1.0.0",
+  "description": "Boxer 96, a Supercars car from Speed Dreams, converted with its liveries and sound; physics on the vw-scirocco-gtx model.",
+  "credit": {
+    "author": "Eric Espie, Jean-Christophe Durieu, Olaf Sassnick, Bernhard Wymann and others",
+    "license": "Free Art License 1.3, GNU GPL 2.0 or later",
+    "url": "https://forge.a-lec.org/speed-dreams/sc-boxer-96/src/commit/fb04fe05abed87b148ea70e1a1d2af8a7bf2fb9c",
+    "authorUrl": "https://www.speed-dreams.net/",
+    "licenseUrl": "https://artlibre.org/licence/lal/en/",
+    "note": "Speed Dreams' Boxer 96, converted to LibreCorsa (model, liveries, sound and physics on the vw-scirocco-gtx model)."
+  },
+  "cars": [
+    {
+      "id": "sc-boxer-96",
+      "title": "Boxer 96",
+      "sub": "2000 · 3.6 L flat-6 · rear-wheel drive",
+      "badge": "96",
+      "classId": "road",
+      "year": 2000,
+      "physics": {
+        "base": "vw-scirocco-gtx",
+        "file": "cars/sc-boxer-96/physics.json"
+      },
+      "model": "cars/sc-boxer-96/sc-boxer-96.glb",
+      "bodyPlan": [
+        [
+          0,
+          2.17
+        ],
+        [
+          0.41,
+          2.08
+        ],
+        [
+          0.79,
+          1.87
+        ],
+        [
+          0.91,
+          1.52
+        ],
+        [
+          0.95,
+          0.18
+        ],
+        [
+          0.93,
+          -1.47
+        ],
+        [
+          0.86,
+          -1.77
+        ],
+        [
+          0.63,
+          -2.11
+        ],
+        [
+          0,
+          -2.25
+        ]
+      ],
+      "skins": [
+        {
+          "id": "standard",
+          "name": "Standard",
+          "swatch": [
+            "#083878",
+            "#282828"
+          ]
+        },
+        {
+          "id": "black",
+          "name": "Black",
+          "swatch": [
+            "#181818",
+            "#989898"
+          ]
+        },
+        {
+          "id": "glowen",
+          "name": "Glowen",
+          "swatch": [
+            "#080888",
+            "#38b898"
+          ]
+        },
+        {
+          "id": "red",
+          "name": "Red",
+          "swatch": [
+            "#f80808",
+            "#282828"
+          ]
+        },
+        {
+          "id": "yellow-stripe",
+          "name": "Yellow Stripe",
+          "swatch": [
+            "#b8b8a8",
+            "#e8e8e8"
+          ]
+        }
+      ],
+      "sound": {
+        "dir": "cars/sc-boxer-96/audio",
+        "limiterRpm": 8500
+      },
+      "credit": {
+        "author": "Eric Espie, Jean-Christophe Durieu, Olaf Sassnick, Bernhard Wymann and others",
+        "license": "Free Art License 1.3, GNU GPL 2.0 or later",
+        "url": "https://forge.a-lec.org/speed-dreams/sc-boxer-96/src/commit/fb04fe05abed87b148ea70e1a1d2af8a7bf2fb9c",
+        "authorUrl": "https://www.speed-dreams.net/",
+        "licenseUrl": "https://artlibre.org/licence/lal/en/",
+        "note": "Speed Dreams' Boxer 96, converted to LibreCorsa (model, liveries, sound and physics on the vw-scirocco-gtx model)."
+      }
+    }
+  ]
+}
