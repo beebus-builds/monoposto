@@ -1,11 +1,11 @@
 /** Public address of the hosted game, for canonical URLs, the sitemap and share cards */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://librecorsa.org").replace(/\/+$/, "");
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://monoposto-racing.onrender.com").replace(/\/+$/, "");
 
 export const SITE_NAME = "Octane Union";
 export const SITE_TITLE = "Octane Union: Free Open-Source Browser Racing Simulator";
 export const SITE_DESCRIPTION =
   "Octane Union is a fork of LibreCorsa. Free, open-source sim racing in your browser. 500 Hz physics, open-wheelers, GT3s, prototypes, road cars and karts, dynamic rain, AI and online racing, and wheel force feedback. No install required.";
-export const REPO_URL = "https://github.com/librecorsa/librecorsa";
+export const REPO_URL = "https://github.com/beebus-builds/monoposto";
 /** Where a rights holder asks for an asset to be credited, corrected or removed */
 export const TAKEDOWN_URL = `${REPO_URL}/issues/new?template=takedown-request.yml`;
 /** Voluntary tips (same as .github/FUNDING.yml); unlocks nothing in the game but the Supporter badge, the assets are non-commercial */

@@ -1,7 +1,7 @@
 name: Deploy to GitHub Pages
 
 # Builds the static Next.js export (`out/`) and publishes it to GitHub Pages,
-# so the rebranded game is playable at https://beebus-builds.github.io/monoposto-racing/.
+# so the rebranded game is playable at https://beebus-builds.github.io/monoposto/.
 on:
   push:
     branches: ["main", "master"]

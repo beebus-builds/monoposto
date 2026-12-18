@@ -8,6 +8,7 @@
     "dev": "next dev",
     "build": "next build",
     "postbuild": "node scripts/site/build-offline-manifest.mjs",
+    "postinstall": "node scripts/site/render-build.mjs",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "verify": "node scripts/verify/run-verify.mjs",
