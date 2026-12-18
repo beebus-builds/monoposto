@@ -1,5 +1,24 @@
 [
   {
+    "id": "ou_pad",
+    "name": "Test Pad",
+    "layout": "Full loop",
+    "country": "LibreCorsa",
+    "city": "Proving Ground",
+    "lengthM": 1800,
+    "turns": 7,
+    "direction": "clockwise",
+    "dataUrl": "/tracks/ou_pad/track_data.json",
+    "credit": {
+      "title": "Test Pad",
+      "author": "LibreCorsa",
+      "url": "https://github.com/librecorsa/librecorsa",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "quality": "original"
+  },
+  {
     "id": "rwanda_official_short",
     "name": "RISE Motordrome",
     "layout": "Short layout",

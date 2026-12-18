@@ -2,6 +2,13 @@
 
 LibreCorsa is an independent, non-commercial, open-source web simulator built with Next.js, React, Three.js, and the Web Audio API.
 
+## Octane Union additions
+
+Octane Union is a fork of LibreCorsa. Its shipped CC-licensed content, kept with its credits and licence terms:
+
+* **Test Pad circuit** (`public/tracks/ou_pad/track_data.json`, circuit id `ou_pad`): generated from code by `scripts/tracks/build-test-pad.ts` for LibreCorsa by Alp Yalay ([librecorsa/librecorsa](https://github.com/librecorsa/librecorsa)), dedicated to the public domain under [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/). Copied unmodified to ship as Octane Union's built-in circuit; its licence is in `public/tracks/ou_pad/LICENSE.md`.
+* **1958 Pontiac Bonneville Fuel Injection** (`public/mods/octaneunion.bonneville-1958/`, mod car `mod:octaneunion.bonneville-1958/bonneville-58`): licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (non-commercial, share-alike); the package's `LICENSE.md` has the details. **3D model**: "1958 Pontiac Bonneville hardtop" by **everhard** ([Sketchfab](https://sketchfab.com/3d-models/1958-pontiac-bonneville-hardtop-409f32dbd8a1482db928a5610aa21274)), CC BY 4.0. **Port, physics, engine loops and skins**: [Street Corsa Mods](https://streetcorsamods.com/), CC BY-NC-SA 4.0; engine loops CC BY 4.0. Packaged for Octane Union as a mod car, unmodified apart from its package id and notes. It is non-commercial: put no ads or payments around it.
+
 ## Code contributors
 
 People whose pull requests are in the game (the list the home page's About section shows is `src/lib/contributors.ts`):

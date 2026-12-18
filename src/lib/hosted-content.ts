@@ -31,8 +31,11 @@ const hostedListed = (id: string): boolean => HOSTED_LISTED && (HOSTED_ALLOW ===
 /** The cars in the repository: none, every one is hosted */
 export const REPO_CAR_IDS: ReadonlySet<string> = new Set([]);
 
-/** The circuits in the repository: none, every one is hosted */
-export const REPO_TRACK_IDS: ReadonlySet<string> = new Set([]);
+/**
+ * The circuits in the repository: Octane Union's shipped CC0 Test Pad (`public/tracks/ou_pad/`, generated for
+ * LibreCorsa by `scripts/tracks/build-test-pad.ts`). Hosted circuits stay hosted
+ */
+export const REPO_TRACK_IDS: ReadonlySet<string> = new Set(["ou_pad"]);
 
 /**
  * What `npm run dev` lists beyond the repository's own: RISE Motordrome, the LC26 and the LC25, so a contributor can

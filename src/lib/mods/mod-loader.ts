@@ -69,7 +69,8 @@ export const modsSwitchedOff = (): boolean => {
 const DEV_FOLDER_INDEX_PATH = "/mods/_dev.json";
 
 export async function readFolderIndex(indexPath = FOLDER_INDEX_PATH): Promise<FolderIndexResult> {
-  if (!modsAvailable()) return { status: "missing" };
+  // Read on every host, not only loopback: a fork may ship its own CC-licensed packages beside the game
+  // (public/mods/, Octane Union's Bonneville). A copy with no folder answers 404 ("missing").
   const abort = new AbortController();
   let timedOut = false;
   const timer = setTimeout(() => {
@@ -183,7 +184,7 @@ export async function readPackages(): Promise<LoadedPackage[]> {
 
 async function readAll(): Promise<{ packages: ReadPackage[]; folderFailed: boolean }> {
   const [local, folderRes, devFolderRes] = await Promise.all([
-    modsStorageAvailable() ? readInstalled() : Promise.resolve([]),
+    modsAvailable() && modsStorageAvailable() ? readInstalled() : Promise.resolve([]),
     readFolderIndexWithRetry(),
     process.env.NODE_ENV === "development"
       ? readFolderIndex(DEV_FOLDER_INDEX_PATH)
@@ -252,8 +253,8 @@ async function load(): Promise<{ state: ModsState; folderFailed: boolean }> {
  * can recover.
  */
 export function loadMods(): Promise<ModsState> {
-  // On the web nothing is read: not the browser's storage, not a folder
-  if (!modsAvailable()) return Promise.resolve(state);
+  // Folder packages (`/mods/_index.json`) load on every host, so shipped content works on the web too. Browser
+  // imports stay loopback-only (`readAll` gates reading them on `modsAvailable()`).
   if (!loading) {
     const attempt = load()
       .then(({ state: next, folderFailed }) => {
