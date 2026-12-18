@@ -33,9 +33,44 @@ export const REPO_CAR_IDS: ReadonlySet<string> = new Set([]);
 
 /**
  * The circuits in the repository: Octane Union's shipped CC0 Test Pad (`public/tracks/ou_pad/`, generated for
- * LibreCorsa by `scripts/tracks/build-test-pad.ts`). Hosted circuits stay hosted
+ * LibreCorsa by `scripts/tracks/build-test-pad.ts`) and the 32 real Grand Prix outlines built from the MIT-licensed
+ * bacinger/f1-circuits GeoJSON (public/tracks/f1_* folders, `scripts/tracks/build-f1-circuits.ts`). Hosted circuits stay hosted
  */
-export const REPO_TRACK_IDS: ReadonlySet<string> = new Set(["ou_pad"]);
+export const REPO_TRACK_IDS: ReadonlySet<string> = new Set([
+  "ou_pad",
+  "f1_albert_park",
+  "f1_shanghai",
+  "f1_suzuka",
+  "f1_bahrain",
+  "f1_jeddah",
+  "f1_miami",
+  "f1_montreal",
+  "f1_monaco",
+  "f1_barcelona",
+  "f1_spielberg",
+  "f1_silverstone",
+  "f1_spa",
+  "f1_hungaroring",
+  "f1_zandvoort",
+  "f1_monza",
+  "f1_madrid",
+  "f1_baku",
+  "f1_marina_bay",
+  "f1_cota",
+  "f1_mexico_city",
+  "f1_interlagos",
+  "f1_las_vegas",
+  "f1_lusail",
+  "f1_yas_marina",
+  "f1_imola",
+  "f1_nurburgring",
+  "f1_paul_ricard",
+  "f1_hockenheim",
+  "f1_portimao",
+  "f1_mugello",
+  "f1_sepang",
+  "f1_istanbul",
+]);
 
 /**
  * What `npm run dev` lists beyond the repository's own: RISE Motordrome, the LC26 and the LC25, so a contributor can

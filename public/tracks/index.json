@@ -19,6 +19,646 @@
     "quality": "original"
   },
   {
+    "id": "f1_albert_park",
+    "name": "Albert Park Circuit",
+    "layout": "Grand Prix layout",
+    "country": "Australia",
+    "city": "Melbourne",
+    "lengthM": 5284.64,
+    "turns": 23,
+    "direction": "clockwise",
+    "dataUrl": "/tracks/f1_albert_park/track_data.json",
+    "credit": {
+      "title": "Albert Park Circuit",
+      "author": "Tomislav Bacinger",
+      "url": "https://github.com/bacinger/f1-circuits",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/bacinger/f1-circuits/blob/master/LICENSE.md"
+    },
+    "quality": "original",
+    "type": "street"
+  },
+  {
+    "id": "f1_shanghai",
+    "name": "Shanghai International Circuit",
+    "layout": "Grand Prix layout",
+    "country": "China",
+    "city": "Shanghai",
+    "lengthM": 5468.86,
+    "turns": 14,
+    "direction": "clockwise",
+    "dataUrl": "/tracks/f1_shanghai/track_data.json",
+    "credit": {
+      "title": "Shanghai International Circuit",
+      "author": "Tomislav Bacinger",
+      "url": "https://github.com/bacinger/f1-circuits",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/bacinger/f1-circuits/blob/master/LICENSE.md"
+    },
+    "quality": "original",
+    "type": "permanent"
+  },
+  {
+    "id": "f1_suzuka",
+    "name": "Suzuka International Racing Course",
+    "layout": "Grand Prix layout",
+    "country": "Japan",
+    "city": "Suzuka",
+    "lengthM": 5824.62,
+    "turns": 23,
+    "direction": "clockwise",
+    "dataUrl": "/tracks/f1_suzuka/track_data.json",
+    "credit": {
+      "title": "Suzuka International Racing Course",
+      "author": "Tomislav Bacinger",
+      "url": "https://github.com/bacinger/f1-circuits",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/bacinger/f1-circuits/blob/master/LICENSE.md"
+    },
+    "quality": "original",
+    "type": "permanent"
+  },
+  {
+    "id": "f1_bahrain",
+    "name": "Bahrain International Circuit",
+    "layout": "Grand Prix layout",
+    "country": "Bahrain",
+    "city": "Sakhir",
+    "lengthM": 5433.87,
+    "turns": 13,
+    "direction": "clockwise",
+    "dataUrl": "/tracks/f1_bahrain/track_data.json",
+    "credit": {
+      "title": "Bahrain International Circuit",
+      "author": "Tomislav Bacinger",
+      "url": "https://github.com/bacinger/f1-circuits",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/bacinger/f1-circuits/blob/master/LICENSE.md"
+    },
+    "quality": "original",
+    "type": "permanent"
+  },
+  {
+    "id": "f1_jeddah",
+    "name": "Jeddah Corniche Circuit",
+    "layout": "Grand Prix layout",
+    "country": "Saudi Arabia",
+    "city": "Jeddah",
+    "lengthM": 6218.82,
+    "turns": 24,
+    "direction": "anticlockwise",
+    "dataUrl": "/tracks/f1_jeddah/track_data.json",
+    "credit": {
+      "title": "Jeddah Corniche Circuit",
+      "author": "Tomislav Bacinger",
+      "url": "https://github.com/bacinger/f1-circuits",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/bacinger/f1-circuits/blob/master/LICENSE.md"
+    },
+    "quality": "original",
+    "type": "street"
+  },
+  {
+    "id": "f1_miami",
+    "name": "Miami International Autodrome",
+    "layout": "Grand Prix layout",
+    "country": "United States",
+    "city": "Miami",
+    "lengthM": 5441.76,
+    "turns": 16,
+    "direction": "anticlockwise",
+    "dataUrl": "/tracks/f1_miami/track_data.json",
+    "credit": {
+      "title": "Miami International Autodrome",
+      "author": "Tomislav Bacinger",
+      "url": "https://github.com/bacinger/f1-circuits",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/bacinger/f1-circuits/blob/master/LICENSE.md"
+    },
+    "quality": "original",
+    "type": "permanent"
+  },
+  {
+    "id": "f1_montreal",
+    "name": "Circuit Gilles-Villeneuve",
+    "layout": "Grand Prix layout",
+    "country": "Canada",
+    "city": "Montreal",
+    "lengthM": 4376.14,
+    "turns": 13,
+    "direction": "clockwise",
+    "dataUrl": "/tracks/f1_montreal/track_data.json",
+    "credit": {
+      "title": "Circuit Gilles-Villeneuve",
+      "author": "Tomislav Bacinger",
+      "url": "https://github.com/bacinger/f1-circuits",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/bacinger/f1-circuits/blob/master/LICENSE.md"
+    },
+    "quality": "original",
+    "type": "street"
+  },
+  {
+    "id": "f1_monaco",
+    "name": "Circuit de Monaco",
+    "layout": "Grand Prix layout",
+    "country": "Monaco",
+    "city": "Monte Carlo",
+    "lengthM": 3335.71,
+    "turns": 24,
+    "direction": "clockwise",
+    "dataUrl": "/tracks/f1_monaco/track_data.json",
+    "credit": {
+      "title": "Circuit de Monaco",
+      "author": "Tomislav Bacinger",
+      "url": "https://github.com/bacinger/f1-circuits",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/bacinger/f1-circuits/blob/master/LICENSE.md"
+    },
+    "quality": "original",
+    "type": "street"
+  },
+  {
+    "id": "f1_barcelona",
+    "name": "Circuit de Barcelona-Catalunya",
+    "layout": "Grand Prix layout",
+    "country": "Spain",
+    "city": "Barcelona",
+    "lengthM": 4675.67,
+    "turns": 14,
+    "direction": "clockwise",
+    "dataUrl": "/tracks/f1_barcelona/track_data.json",
+    "credit": {
+      "title": "Circuit de Barcelona-Catalunya",
+      "author": "Tomislav Bacinger",
+      "url": "https://github.com/bacinger/f1-circuits",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/bacinger/f1-circuits/blob/master/LICENSE.md"
+    },
+    "quality": "original",
+    "type": "permanent"
+  },
+  {
+    "id": "f1_spielberg",
+    "name": "Red Bull Ring",
+    "layout": "Grand Prix layout",
+    "country": "Austria",
+    "city": "Spielberg",
+    "lengthM": 4313.2,
+    "turns": 11,
+    "direction": "clockwise",
+    "dataUrl": "/tracks/f1_spielberg/track_data.json",
+    "credit": {
+      "title": "Red Bull Ring",
+      "author": "Tomislav Bacinger",
+      "url": "https://github.com/bacinger/f1-circuits",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/bacinger/f1-circuits/blob/master/LICENSE.md"
+    },
+    "quality": "original",
+    "type": "permanent"
+  },
+  {
+    "id": "f1_silverstone",
+    "name": "Silverstone Circuit",
+    "layout": "Grand Prix layout",
+    "country": "United Kingdom",
+    "city": "Silverstone",
+    "lengthM": 5893.51,
+    "turns": 20,
+    "direction": "clockwise",
+    "dataUrl": "/tracks/f1_silverstone/track_data.json",
+    "credit": {
+      "title": "Silverstone Circuit",
+      "author": "Tomislav Bacinger",
+      "url": "https://github.com/bacinger/f1-circuits",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/bacinger/f1-circuits/blob/master/LICENSE.md"
+    },
+    "quality": "original",
+    "type": "permanent"
+  },
+  {
+    "id": "f1_spa",
+    "name": "Circuit de Spa-Francorchamps",
+    "layout": "Grand Prix layout",
+    "country": "Belgium",
+    "city": "Spa-Francorchamps",
+    "lengthM": 6994.8,
+    "turns": 18,
+    "direction": "clockwise",
+    "dataUrl": "/tracks/f1_spa/track_data.json",
+    "credit": {
+      "title": "Circuit de Spa-Francorchamps",
+      "author": "Tomislav Bacinger",
+      "url": "https://github.com/bacinger/f1-circuits",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/bacinger/f1-circuits/blob/master/LICENSE.md"
+    },
+    "quality": "original",
+    "type": "permanent"
+  },
+  {
+    "id": "f1_hungaroring",
+    "name": "Hungaroring",
+    "layout": "Grand Prix layout",
+    "country": "Hungary",
+    "city": "Budapest",
+    "lengthM": 4387.55,
+    "turns": 16,
+    "direction": "clockwise",
+    "dataUrl": "/tracks/f1_hungaroring/track_data.json",
+    "credit": {
+      "title": "Hungaroring",
+      "author": "Tomislav Bacinger",
+      "url": "https://github.com/bacinger/f1-circuits",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/bacinger/f1-circuits/blob/master/LICENSE.md"
+    },
+    "quality": "original",
+    "type": "permanent"
+  },
+  {
+    "id": "f1_zandvoort",
+    "name": "Circuit Zandvoort",
+    "layout": "Grand Prix layout",
+    "country": "Netherlands",
+    "city": "Zandvoort",
+    "lengthM": 4271.19,
+    "turns": 15,
+    "direction": "clockwise",
+    "dataUrl": "/tracks/f1_zandvoort/track_data.json",
+    "credit": {
+      "title": "Circuit Zandvoort",
+      "author": "Tomislav Bacinger",
+      "url": "https://github.com/bacinger/f1-circuits",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/bacinger/f1-circuits/blob/master/LICENSE.md"
+    },
+    "quality": "original",
+    "type": "permanent"
+  },
+  {
+    "id": "f1_monza",
+    "name": "Autodromo Nazionale Monza",
+    "layout": "Grand Prix layout",
+    "country": "Italy",
+    "city": "Monza",
+    "lengthM": 5795.72,
+    "turns": 11,
+    "direction": "clockwise",
+    "dataUrl": "/tracks/f1_monza/track_data.json",
+    "credit": {
+      "title": "Autodromo Nazionale Monza",
+      "author": "Tomislav Bacinger",
+      "url": "https://github.com/bacinger/f1-circuits",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/bacinger/f1-circuits/blob/master/LICENSE.md"
+    },
+    "quality": "original",
+    "type": "permanent"
+  },
+  {
+    "id": "f1_madrid",
+    "name": "Circuito de Madring",
+    "layout": "Grand Prix layout",
+    "country": "Spain",
+    "city": "Madrid",
+    "lengthM": 5460.59,
+    "turns": 23,
+    "direction": "clockwise",
+    "dataUrl": "/tracks/f1_madrid/track_data.json",
+    "credit": {
+      "title": "Circuito de Madring",
+      "author": "Tomislav Bacinger",
+      "url": "https://github.com/bacinger/f1-circuits",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/bacinger/f1-circuits/blob/master/LICENSE.md"
+    },
+    "quality": "original",
+    "type": "street"
+  },
+  {
+    "id": "f1_baku",
+    "name": "Baku City Circuit",
+    "layout": "Grand Prix layout",
+    "country": "Azerbaijan",
+    "city": "Baku",
+    "lengthM": 6019.41,
+    "turns": 15,
+    "direction": "anticlockwise",
+    "dataUrl": "/tracks/f1_baku/track_data.json",
+    "credit": {
+      "title": "Baku City Circuit",
+      "author": "Tomislav Bacinger",
+      "url": "https://github.com/bacinger/f1-circuits",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/bacinger/f1-circuits/blob/master/LICENSE.md"
+    },
+    "quality": "original",
+    "type": "street"
+  },
+  {
+    "id": "f1_marina_bay",
+    "name": "Marina Bay Street Circuit",
+    "layout": "Grand Prix layout",
+    "country": "Singapore",
+    "city": "Singapore",
+    "lengthM": 4961.68,
+    "turns": 21,
+    "direction": "anticlockwise",
+    "dataUrl": "/tracks/f1_marina_bay/track_data.json",
+    "credit": {
+      "title": "Marina Bay Street Circuit",
+      "author": "Tomislav Bacinger",
+      "url": "https://github.com/bacinger/f1-circuits",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/bacinger/f1-circuits/blob/master/LICENSE.md"
+    },
+    "quality": "original",
+    "type": "street"
+  },
+  {
+    "id": "f1_cota",
+    "name": "Circuit of the Americas",
+    "layout": "Grand Prix layout",
+    "country": "United States",
+    "city": "Austin",
+    "lengthM": 5532.03,
+    "turns": 20,
+    "direction": "anticlockwise",
+    "dataUrl": "/tracks/f1_cota/track_data.json",
+    "credit": {
+      "title": "Circuit of the Americas",
+      "author": "Tomislav Bacinger",
+      "url": "https://github.com/bacinger/f1-circuits",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/bacinger/f1-circuits/blob/master/LICENSE.md"
+    },
+    "quality": "original",
+    "type": "permanent"
+  },
+  {
+    "id": "f1_mexico_city",
+    "name": "Autódromo Hermanos Rodríguez",
+    "layout": "Grand Prix layout",
+    "country": "Mexico",
+    "city": "Mexico City",
+    "lengthM": 4312.97,
+    "turns": 15,
+    "direction": "clockwise",
+    "dataUrl": "/tracks/f1_mexico_city/track_data.json",
+    "credit": {
+      "title": "Autódromo Hermanos Rodríguez",
+      "author": "Tomislav Bacinger",
+      "url": "https://github.com/bacinger/f1-circuits",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/bacinger/f1-circuits/blob/master/LICENSE.md"
+    },
+    "quality": "original",
+    "type": "permanent"
+  },
+  {
+    "id": "f1_interlagos",
+    "name": "Autódromo José Carlos Pace - Interlagos",
+    "layout": "Grand Prix layout",
+    "country": "Brazil",
+    "city": "São Paulo",
+    "lengthM": 4306.71,
+    "turns": 15,
+    "direction": "anticlockwise",
+    "dataUrl": "/tracks/f1_interlagos/track_data.json",
+    "credit": {
+      "title": "Autódromo José Carlos Pace - Interlagos",
+      "author": "Tomislav Bacinger",
+      "url": "https://github.com/bacinger/f1-circuits",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/bacinger/f1-circuits/blob/master/LICENSE.md"
+    },
+    "quality": "original",
+    "type": "permanent"
+  },
+  {
+    "id": "f1_las_vegas",
+    "name": "Las Vegas Street Circuit",
+    "layout": "Grand Prix layout",
+    "country": "United States",
+    "city": "Las Vegas",
+    "lengthM": 6250.76,
+    "turns": 14,
+    "direction": "anticlockwise",
+    "dataUrl": "/tracks/f1_las_vegas/track_data.json",
+    "credit": {
+      "title": "Las Vegas Street Circuit",
+      "author": "Tomislav Bacinger",
+      "url": "https://github.com/bacinger/f1-circuits",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/bacinger/f1-circuits/blob/master/LICENSE.md"
+    },
+    "quality": "original",
+    "type": "street"
+  },
+  {
+    "id": "f1_lusail",
+    "name": "Losail International Circuit",
+    "layout": "Grand Prix layout",
+    "country": "Qatar",
+    "city": "Lusail",
+    "lengthM": 5442.59,
+    "turns": 17,
+    "direction": "clockwise",
+    "dataUrl": "/tracks/f1_lusail/track_data.json",
+    "credit": {
+      "title": "Losail International Circuit",
+      "author": "Tomislav Bacinger",
+      "url": "https://github.com/bacinger/f1-circuits",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/bacinger/f1-circuits/blob/master/LICENSE.md"
+    },
+    "quality": "original",
+    "type": "permanent"
+  },
+  {
+    "id": "f1_yas_marina",
+    "name": "Yas Marina Circuit",
+    "layout": "Grand Prix layout",
+    "country": "United Arab Emirates",
+    "city": "Yas Island",
+    "lengthM": 5305.46,
+    "turns": 14,
+    "direction": "anticlockwise",
+    "dataUrl": "/tracks/f1_yas_marina/track_data.json",
+    "credit": {
+      "title": "Yas Marina Circuit",
+      "author": "Tomislav Bacinger",
+      "url": "https://github.com/bacinger/f1-circuits",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/bacinger/f1-circuits/blob/master/LICENSE.md"
+    },
+    "quality": "original",
+    "type": "permanent"
+  },
+  {
+    "id": "f1_imola",
+    "name": "Autodromo Enzo e Dino Ferrari",
+    "layout": "Grand Prix layout",
+    "country": "Italy",
+    "city": "Imola",
+    "lengthM": 4920.64,
+    "turns": 15,
+    "direction": "anticlockwise",
+    "dataUrl": "/tracks/f1_imola/track_data.json",
+    "credit": {
+      "title": "Autodromo Enzo e Dino Ferrari",
+      "author": "Tomislav Bacinger",
+      "url": "https://github.com/bacinger/f1-circuits",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/bacinger/f1-circuits/blob/master/LICENSE.md"
+    },
+    "quality": "original",
+    "type": "permanent"
+  },
+  {
+    "id": "f1_nurburgring",
+    "name": "Nürburgring",
+    "layout": "Grand Prix layout",
+    "country": "Germany",
+    "city": "Nürburg",
+    "lengthM": 5155.09,
+    "turns": 15,
+    "direction": "clockwise",
+    "dataUrl": "/tracks/f1_nurburgring/track_data.json",
+    "credit": {
+      "title": "Nürburgring",
+      "author": "Tomislav Bacinger",
+      "url": "https://github.com/bacinger/f1-circuits",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/bacinger/f1-circuits/blob/master/LICENSE.md"
+    },
+    "quality": "original",
+    "type": "permanent"
+  },
+  {
+    "id": "f1_paul_ricard",
+    "name": "Circuit Paul Ricard",
+    "layout": "Grand Prix layout",
+    "country": "France",
+    "city": "Le Castellet",
+    "lengthM": 5828.91,
+    "turns": 20,
+    "direction": "clockwise",
+    "dataUrl": "/tracks/f1_paul_ricard/track_data.json",
+    "credit": {
+      "title": "Circuit Paul Ricard",
+      "author": "Tomislav Bacinger",
+      "url": "https://github.com/bacinger/f1-circuits",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/bacinger/f1-circuits/blob/master/LICENSE.md"
+    },
+    "quality": "original",
+    "type": "permanent"
+  },
+  {
+    "id": "f1_hockenheim",
+    "name": "Hockenheimring",
+    "layout": "Grand Prix layout",
+    "country": "Germany",
+    "city": "Hockenheim",
+    "lengthM": 4565.29,
+    "turns": 13,
+    "direction": "clockwise",
+    "dataUrl": "/tracks/f1_hockenheim/track_data.json",
+    "credit": {
+      "title": "Hockenheimring",
+      "author": "Tomislav Bacinger",
+      "url": "https://github.com/bacinger/f1-circuits",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/bacinger/f1-circuits/blob/master/LICENSE.md"
+    },
+    "quality": "original",
+    "type": "permanent"
+  },
+  {
+    "id": "f1_portimao",
+    "name": "Autódromo Internacional do Algarve",
+    "layout": "Grand Prix layout",
+    "country": "Portugal",
+    "city": "Portimão",
+    "lengthM": 4672.28,
+    "turns": 14,
+    "direction": "clockwise",
+    "dataUrl": "/tracks/f1_portimao/track_data.json",
+    "credit": {
+      "title": "Autódromo Internacional do Algarve",
+      "author": "Tomislav Bacinger",
+      "url": "https://github.com/bacinger/f1-circuits",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/bacinger/f1-circuits/blob/master/LICENSE.md"
+    },
+    "quality": "original",
+    "type": "permanent"
+  },
+  {
+    "id": "f1_mugello",
+    "name": "Autodromo Internazionale del Mugello",
+    "layout": "Grand Prix layout",
+    "country": "Italy",
+    "city": "Scarperia",
+    "lengthM": 5257.09,
+    "turns": 16,
+    "direction": "clockwise",
+    "dataUrl": "/tracks/f1_mugello/track_data.json",
+    "credit": {
+      "title": "Autodromo Internazionale del Mugello",
+      "author": "Tomislav Bacinger",
+      "url": "https://github.com/bacinger/f1-circuits",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/bacinger/f1-circuits/blob/master/LICENSE.md"
+    },
+    "quality": "original",
+    "type": "permanent"
+  },
+  {
+    "id": "f1_sepang",
+    "name": "Sepang International Circuit",
+    "layout": "Grand Prix layout",
+    "country": "Malaysia",
+    "city": "Sepang",
+    "lengthM": 5584.87,
+    "turns": 16,
+    "direction": "clockwise",
+    "dataUrl": "/tracks/f1_sepang/track_data.json",
+    "credit": {
+      "title": "Sepang International Circuit",
+      "author": "Tomislav Bacinger",
+      "url": "https://github.com/bacinger/f1-circuits",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/bacinger/f1-circuits/blob/master/LICENSE.md"
+    },
+    "quality": "original",
+    "type": "permanent"
+  },
+  {
+    "id": "f1_istanbul",
+    "name": "Intercity Istanbul Park",
+    "layout": "Grand Prix layout",
+    "country": "Turkey",
+    "city": "Istanbul",
+    "lengthM": 5333.58,
+    "turns": 17,
+    "direction": "anticlockwise",
+    "dataUrl": "/tracks/f1_istanbul/track_data.json",
+    "credit": {
+      "title": "Intercity Istanbul Park",
+      "author": "Tomislav Bacinger",
+      "url": "https://github.com/bacinger/f1-circuits",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/bacinger/f1-circuits/blob/master/LICENSE.md"
+    },
+    "quality": "original",
+    "type": "permanent"
+  },
+  {
     "id": "rwanda_official_short",
     "name": "RISE Motordrome",
     "layout": "Short layout",

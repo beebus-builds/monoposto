@@ -70,8 +70,9 @@ UI-RESEARCH-*.md
 # (src/lib/hosted-content.ts); `npm run fetch-dev-content` puts RISE Motordrome, the LC26 and the LC25 here for the scripts
 /public/tracks/*
 !/public/tracks/index.json
-# Octane Union's shipped CC0 Test Pad circuit
+# Octane Union's shipped CC0 Test Pad circuit and MIT-licensed real F1 circuit outlines
 !/public/tracks/ou_pad/
+!/public/tracks/f1_*/
 /public/cars/*
 /public/gt3/
 # The LC26's first engine bank (src/lib/sim/lc26-audio.ts) and its car pictures, hosted with the car
