@@ -1,0 +1,85 @@
+# LibreCorsa apps
+
+LibreCorsa ships two companion apps alongside the website: a desktop app for Windows, macOS, and Linux, and an Android app. The Android app wraps the live site (`https://librecorsa.org/play`) without bundling game assets, keeping site updates instant while allowing store installation. The desktop app serves the live site locally, caches fetched assets for offline play, and supports mods.
+
+## Android (Trusted Web Activity)
+
+The Android wrapper lives in `android/` (package ID `org.librecorsa.app`, `minSdkVersion` 24) and opens `https://librecorsa.org/play` inside Chrome as a Trusted Web Activity.
+
+### Signing key
+
+I generated the upload keystore outside the repository at `~/Documents/GitHub/_android-signing/librecorsa-upload.jks` (alias `upload`), with its passwords stored beside it in `keystore-passwords.txt`. I never commit either file. Losing this keystore blocks app updates on Google Play unless I reset the key through Play App Signing support.
+
+### Digital Asset Links
+
+Chrome hides the URL bar only once `https://librecorsa.org/.well-known/assetlinks.json` is live with `Content-Type: application/json` (configured in `public/_headers`).
+
+- For **direct APK installs** (from GitHub Releases or `librecorsa.org/download`), `public/.well-known/assetlinks.json` already carries the upload keystore's SHA-256, so signed APKs verify and open full screen without a URL bar.
+- When uploading `android/app/build/outputs/bundle/release/app-release.aab` to **Google Play** with Play App Signing enabled, copy Google's App Signing certificate SHA-256 from Play Console (**Setup > App signing**), add it to `sha256_cert_fingerprints` in `public/.well-known/assetlinks.json` alongside the upload key fingerprint, and redeploy the site. Otherwise, Play Store installs fall back to showing the URL bar.
+
+### Build
+
+`android/app/build.gradle` reads release signing credentials and optional version overrides from environment variables so no secrets live in the repository. Avoid running `npx @bubblewrap/cli update`, which overwrites manual changes in `AndroidManifest.xml`, `LauncherActivity.java`, and `build.gradle`.
+
+```bash
+cd android
+export JAVA_HOME=/Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home
+export ANDROID_HOME="$HOME/.bubblewrap/android-sdk"
+export LIBRECORSA_ANDROID_KEYSTORE="$HOME/Documents/GitHub/_android-signing/librecorsa-upload.jks"
+export LIBRECORSA_ANDROID_KEY_ALIAS="upload"
+export LIBRECORSA_ANDROID_KEYSTORE_PASSWORD=...
+export LIBRECORSA_ANDROID_KEY_PASSWORD=...
+# Optional tag/release version overrides (defaults: 0.2.0 / versionCode 2):
+# export LIBRECORSA_ANDROID_VERSION_NAME=0.2.4
+# export LIBRECORSA_ANDROID_VERSION_CODE=204
+
+./gradlew assembleRelease --no-daemon   # signed APK -> android/app/build/outputs/apk/release/app-release.apk
+./gradlew bundleRelease --no-daemon     # signed AAB -> android/app/build/outputs/bundle/release/app-release.aab
+```
+
+With any of the four signing variables unset, Gradle still builds an unsigned release artifact (useful for CI compilation checks, though Android refuses to install unsigned APKs). Verify a signed APK locally with:
+
+```bash
+"$(ls -1 "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)" \
+  verify --verbose --print-certs android/app/build/outputs/apk/release/app-release.apk
+```
+
+### Tag-based CI release
+
+`.github/workflows/release-android.yml` builds the signed APK and publishes it on its own GitHub Release when I push an `android-v*` tag:
+
+```bash
+git tag android-v0.2.4
+git push origin android-v0.2.4
+```
+
+- Derives `versionName` and a monotonic `versionCode` (`MAJOR*10000 + MINOR*100 + PATCH`) from the tag. Each tag must exceed the previous released APK version or Android refuses the update (this includes older APKs shipped with desktop releases, up to `desktop-v0.2.3`, `versionCode` 203).
+- Signs `LibreCorsa-<version>-android.apk` when all four Android signing secrets are set (`LIBRECORSA_ANDROID_KEYSTORE_BASE64`, `LIBRECORSA_ANDROID_KEYSTORE_PASSWORD`, `LIBRECORSA_ANDROID_KEY_ALIAS`, `LIBRECORSA_ANDROID_KEY_PASSWORD`) and verifies the signature with `apksigner`. Without them, the workflow verifies compilation and warns; tag runs fail rather than publishing a release without an APK.
+- Creates the release with `--latest=false` so the repository's latest release always points to the desktop app, which installed launchers update from (`launcher/update.go`).
+- Manual runs (Actions tab, or `gh workflow run release-android.yml --ref <branch> -f version=0.2.4`) build and sign without publishing, uploading the APK as the `android-apk` artifact.
+- After publishing, update `ANDROID_RELEASE` and the Android entry of `PLATFORM_DOWNLOADS` in `src/lib/downloads.ts` (tag, version, date, APK filename, and size) so `librecorsa.org/download` and the home hub's Download tab point to the new release.
+
+### Play Store release notes (optional / later)
+
+- Google Play registration is a one-time $25 fee.
+- New personal developer accounts must complete a closed test with opted-in testers (12 testers for 14 days) before Google enables production release access.
+
+## Desktop
+
+The desktop app is the Go launcher in `launcher/`. It bundles the game's static export, serves the live site on `127.0.0.1`, caches fetched assets for offline play, opens the game as an app window in Chrome, Edge, Brave, or Chromium, loads mods, converts circuits and cars from other games, and updates itself from Ed25519-signed releases.
+
+See [launcher/README.md](../launcher/README.md) for local usage, directory layout, packaging (`npm run launcher:build -- --bundle`), and `.github/workflows/release-launcher.yml`. The release workflow builds from `launcher-v*` tags and signs `LibreCorsa.exe` and `ffb/FfbHelper.exe` via SignPath Foundation (artifact configuration `launcher`, enabled by `SIGNPATH_SIGN_RELEASES`).
+
+After publishing a launcher release, update `DESKTOP_RELEASE` in `src/lib/downloads.ts` (`published`, `date`, each file's `sizeBytes`, and the tag and version for new releases) so the download page links to them.
+
+### Windows signing through SignPath
+
+SignPath Foundation signs `LibreCorsa.exe` and its force-feedback helper `ffb/FfbHelper.exe` for free (organisation LibreCorsa [OSS], project `librecorsa`). The Windows job builds the launcher unpacked, uploads both binaries as `signpath-unsigned-launcher` (a zip with `LibreCorsa.exe` at its root), swaps the signed binaries back in, and then packs the final zip so the update manifest's SHA-256 matches the signed archive.
+
+- **Setup:** The `SIGNPATH_API_TOKEN` repository secret holds the API token for SignPath's "CI builds" user, and Actions settings allow `signpath/github-action-submit-signing-request`. SignPath's `launcher` artifact configuration is a `<zip-file>` containing two `<pe-file>` entries (`path="LibreCorsa.exe"` and `path="ffb/FfbHelper.exe"`), each with `product-name="LibreCorsa" product-version="${version}"` and `<authenticode-sign/>`. SignPath Foundation requires those product name and version constraints: the workflow passes `version` matching the launcher's version resource (`MAJOR.MINOR.PATCH.0`), and `launcher/build.mjs` embeds the same name and version in the helper.
+- **Test signing:** Run "Release Launcher" manually (Actions tab, or `gh workflow run release-launcher.yml --ref <branch> -f signing_policy=test-signing`). Manual runs build and sign with SignPath's self-signed test certificate without publishing and upload the result as the `launcher-win` artifact.
+- **Release signing:** Once SignPath has imported the production certificate, set the `SIGNPATH_SIGN_RELEASES` repository variable to `true`. Every `launcher-v*` tag then waits up to an hour for me to approve the signing request in SignPath before publishing. When unset, tag builds ship unsigned.
+
+### The retired Electron app
+
+Until November 2026, the desktop app was an Electron wrapper in `desktop/` (app ID `org.librecorsa.desktop`) that opened `https://librecorsa.org/play` and updated via `electron-updater` from `desktop-v*` releases. Its final version, `desktop-v0.2.3`, stops checking for updates and directs players to the new launcher; `desktop/` and `release-desktop.yml` were removed afterwards. LibreCorsa still recognises Electron in the user agent so existing installs keep opening the site and can sign in to accounts with a code.

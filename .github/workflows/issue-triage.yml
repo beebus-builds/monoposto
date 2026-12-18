@@ -1,0 +1,221 @@
+name: Issue triage
+
+on:
+  issues:
+    types: [opened, edited]
+  schedule:
+    # Close unanswered `needs-more-info` and `question` issues once a day
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+    inputs:
+      issue_number:
+        description: "Run the Gemini checks on this issue (leave empty to run the daily cleanup jobs instead)"
+        required: false
+        default: ""
+      dry_run:
+        description: "Gemini checks and duplicate cleanup: only log what they would do (the stale job ignores this)"
+        type: boolean
+        default: true
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  triage:
+    if: github.event_name == 'issues'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout rules and triage script
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            .github/scripts/issue_triage.mjs
+            src/lib/feedback/request-rules.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Triage issue
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const { triageIssue } = await import(`${process.env.GITHUB_WORKSPACE}/.github/scripts/issue_triage.mjs`);
+            const issue = context.payload.issue;
+            if (!issue || issue.state !== "open") return;
+
+            const labels = (issue.labels || []).map((l) => (typeof l === "string" ? l : l.name)).filter(Boolean);
+            const verdict = triageIssue({
+              title: issue.title,
+              body: issue.body,
+              labels,
+              authorAssociation: issue.author_association,
+            });
+
+            core.info(`Issue #${issue.number}: action=${verdict.action} reason=${verdict.reason}`);
+
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const issue_number = issue.number;
+
+            if (verdict.action === "ok") {
+              if (context.payload.action === "edited" && labels.some((l) => l.toLowerCase() === "needs-more-info")) {
+                await github.rest.issues.removeLabel({ owner, repo, issue_number, name: "needs-more-info" }).catch(() => {});
+              }
+              return;
+            }
+
+            // Ensure target labels exist before applying them
+            const labelColors = {
+              "invalid-source": "b60205",
+              "needs-permission": "d93f0b",
+              "needs-more-info": "fbca04",
+              "needs-car-files": "fbca04",
+            };
+            for (const name of verdict.addLabels) {
+              await github.rest.issues.createLabel({
+                owner,
+                repo,
+                name,
+                color: labelColors[name] || "ededed",
+              }).catch(() => {});
+            }
+            if (verdict.addLabels.length > 0) {
+              await github.rest.issues.addLabels({ owner, repo, issue_number, labels: verdict.addLabels });
+            }
+
+            // Avoid posting duplicate bot comments on repeated edits
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
+            const alreadyCommented = verdict.marker && comments.some((c) => (c.body || "").includes(verdict.marker));
+            if (verdict.comment && !alreadyCommented) {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body: verdict.comment });
+            }
+
+            if (verdict.action === "close") {
+              await github.rest.issues.update({
+                owner,
+                repo,
+                issue_number,
+                state: "closed",
+                state_reason: verdict.closeReason || "not_planned",
+              });
+            }
+
+  # Gemini checks (.github/scripts/issue_gemini.mjs): possible duplicates and known issues, permission proof on
+  # requests, and English translations. Labels and one comment only; the daily-cleanup job below closes a
+  # possible duplicate after 3 days without a reply. Runs after the rules above, and
+  # skips issues they closed. Does nothing until the GEMINI_API_KEY secret is set.
+  gemini:
+    needs: triage
+    if: >-
+      always() &&
+      ((github.event_name == 'issues' && github.event.action == 'opened') ||
+       (github.event_name == 'workflow_dispatch' && inputs.issue_number != ''))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout scripts
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            .github/scripts/issue_gemini.mjs
+            .github/scripts/issue_triage.mjs
+            .github/scripts/known-issues.json
+            src/lib/feedback/request-rules.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Gemini checks
+        uses: actions/github-script@v9
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_DECISION_MODEL: ${{ vars.GEMINI_DECISION_MODEL }}
+          GEMINI_TEXT_MODEL: ${{ vars.GEMINI_TEXT_MODEL }}
+          ISSUE_NUMBER: ${{ inputs.issue_number || github.event.issue.number }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        with:
+          script: |
+            if (!process.env.GEMINI_API_KEY) {
+              core.notice("GEMINI_API_KEY isn't set, skipping the Gemini checks.");
+              return;
+            }
+            const { runGeminiTriage, DEFAULT_DECISION_MODEL, DEFAULT_TEXT_MODEL } = await import(
+              `${process.env.GITHUB_WORKSPACE}/.github/scripts/issue_gemini.mjs`
+            );
+            try {
+              await runGeminiTriage({
+                github,
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issueNumber: Number(process.env.ISSUE_NUMBER),
+                apiKey: process.env.GEMINI_API_KEY,
+                decisionModel: process.env.GEMINI_DECISION_MODEL || DEFAULT_DECISION_MODEL,
+                textModel: process.env.GEMINI_TEXT_MODEL || DEFAULT_TEXT_MODEL,
+                dryRun: process.env.DRY_RUN === "true",
+                log: core.info,
+              });
+            } catch (e) {
+              // Advisory only: a Gemini or GitHub hiccup must not fail the issue's workflow run
+              core.warning(`Gemini checks failed: ${e.message}`);
+            }
+
+  # Daily cleanup (.github/scripts/issue_gemini.mjs): closes possible duplicates nobody replied to in 3 days, and
+  # Sketchfab car requests (`needs-car-files`) with no reply in 3 days or whose reporter said the files don't exist.
+  daily-cleanup:
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.issue_number == '')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout scripts
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            .github/scripts/issue_gemini.mjs
+            .github/scripts/issue_triage.mjs
+            .github/scripts/known-issues.json
+            src/lib/feedback/request-rules.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Close stale duplicates and model-only car requests
+        uses: actions/github-script@v9
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_DECISION_MODEL: ${{ vars.GEMINI_DECISION_MODEL }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        with:
+          script: |
+            const { closeStaleDuplicates, closeModelOnlyCars, geminiClient, DEFAULT_DECISION_MODEL } = await import(
+              `${process.env.GITHUB_WORKSPACE}/.github/scripts/issue_gemini.mjs`
+            );
+            const common = { github, owner: context.repo.owner, repo: context.repo.repo, dryRun: process.env.DRY_RUN === "true", log: core.info };
+            const gemini = process.env.GEMINI_API_KEY
+              ? geminiClient({ apiKey: process.env.GEMINI_API_KEY, decisionModel: process.env.GEMINI_DECISION_MODEL || DEFAULT_DECISION_MODEL, log: core.info })
+              : null;
+            for (const [name, run] of [
+              ["duplicates", () => closeStaleDuplicates(common)],
+              ["model-only cars", () => closeModelOnlyCars({ ...common, gemini })],
+            ]) {
+              try {
+                await run();
+              } catch (e) {
+                core.warning(`Cleanup of ${name} failed: ${e.message}`);
+              }
+            }
+
+  stale-questions:
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.issue_number == '')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Close unanswered needs-more-info and question issues
+        uses: actions/stale@v11
+        with:
+          only-labels: "needs-more-info,question"
+          days-before-issue-stale: 7
+          days-before-issue-close: 3
+          days-before-pr-stale: -1
+          days-before-pr-close: -1
+          stale-issue-label: "stale"
+          stale-issue-message: "Closing this issue in 3 days if there is no reply with the requested details. Feel free to comment whenever you have them!"
+          close-issue-message: "Closing due to inactivity after requesting more information. Feel free to comment or reopen once you have the details."
+          close-issue-reason: "not_planned"
+          exempt-issue-labels: "help wanted,long-term,pinned"

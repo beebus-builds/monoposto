@@ -1,0 +1,142 @@
+{
+  "about": "Cases both force-feedback bridges must answer alike: npm run ffb (bridge-core.ts, checked by scripts/verify/verify-ffb-bridge.ts) and the desktop app's relay (launcher/ffbrelay.go, checked by ffbrelay_test.go)",
+  "origins": [
+    { "raw": "https://librecorsa.org/", "want": "https://librecorsa.org" },
+    { "raw": " HTTPS://LibreCorsa.org ", "want": "https://librecorsa.org" },
+    { "raw": "\"https://librecorsa.org\"", "want": "https://librecorsa.org" },
+    { "raw": "'https://librecorsa.org/'", "want": "https://librecorsa.org" },
+    { "raw": "librecorsa.org", "want": "https://librecorsa.org" },
+    { "raw": "https://librecorsa.org/play?x=1", "want": "https://librecorsa.org" },
+    { "raw": "https://librecorsa.org:443", "want": "https://librecorsa.org" },
+    { "raw": "http://librecorsa.org:80/", "want": "http://librecorsa.org" },
+    { "raw": "http://192.168.1.20:3000/", "want": "http://192.168.1.20:3000" },
+    { "raw": "http://[::1]:3000", "want": "http://[::1]:3000" },
+    { "raw": "", "want": null },
+    { "raw": "ftp://librecorsa.org", "want": null },
+    { "raw": "https://", "want": null }
+  ],
+  "allowList": [
+    { "raw": "https://librecorsa.org/, https://LIBRECORSA.org;http://10.0.0.5:3000/ \"ftp://x\"", "origins": ["https://librecorsa.org", "http://10.0.0.5:3000"], "rejected": ["\"ftp://x\""] },
+    { "raw": "", "origins": [], "rejected": [] }
+  ],
+  "allowed": [
+    { "allow": "https://librecorsa.org/", "origin": "https://librecorsa.org", "want": true },
+    { "allow": "", "origin": "http://127.0.0.1:47826", "want": true },
+    { "allow": "", "origin": "http://localhost:3000", "want": true },
+    { "allow": "", "origin": "http://[::1]:3000", "want": true },
+    { "allow": "", "origin": "https://librecorsa.org", "want": false },
+    { "allow": "https://librecorsa.org/", "origin": "https://evil.example", "want": false },
+    { "allow": "https://librecorsa.org/", "origin": "https://librecorsa.org.evil.example", "want": false },
+    { "allow": "https://librecorsa.org/", "origin": "", "want": false },
+    { "allow": "https://librecorsa.org/", "origin": "null", "want": false }
+  ],
+  "codes": [
+    { "status": { "ok": true, "device": "SIMAGIC Alpha EVO Wheelbase", "axes": 1, "error": null }, "code": "driving" },
+    { "status": { "ok": false, "device": null, "axes": 0, "error": null }, "code": "waiting" },
+    { "status": { "ok": false, "device": null, "axes": 0, "error": "Opening the wheel" }, "code": "opening" },
+    { "status": { "ok": false, "device": "X", "axes": 0, "error": "No device took a force-feedback effect (X: Acquire failed (0x800700AA))." }, "code": "busy", "busyWording": true },
+    { "status": { "ok": false, "device": null, "axes": 0, "error": "another program has the wheel's force feedback (close the other sim, then restart the bridge)" }, "code": "busy", "busyWording": true },
+    { "status": { "ok": false, "device": null, "axes": 0, "error": "No force-feedback wheel found (is it switched on and plugged in?)" }, "code": "noWheel" },
+    { "status": { "ok": false, "device": null, "axes": 0, "error": "No force-feedback device matches \"R9\" (run with --list)" }, "code": "noWheel" },
+    { "status": { "ok": false, "device": "X", "axes": 0, "error": "No device took a force-feedback effect (X: CreateEffect (constant force) failed (0x80040201))." }, "code": "refused" },
+    { "status": { "ok": false, "device": null, "axes": 0, "error": "Lost the wheel (unplugged, or another program took its force feedback); retrying" }, "code": "lost" },
+    { "status": { "ok": false, "device": null, "axes": 0, "error": "Telemetry only: no force feedback through the bridge" }, "code": "telemetryOnly" },
+    { "status": { "ok": false, "device": null, "axes": 0, "error": "The bridge's wheel helper stopped" }, "code": "stopped" }
+  ],
+  "notes": [
+    { "line": "The wheel refused SetProperty(autocentre) (0x800700AA); carrying on. If the rim pulls to the centre by itself, turn the centring spring off in the wheel's own software", "optional": true },
+    { "line": "The wheel refused SetProperty(gain) (0x800700AA); carrying on", "optional": true },
+    { "line": "Driving SIMAGIC Alpha EVO Wheelbase at 500 Hz, output cap 100%. Ctrl+C to stop.", "optional": false }
+  ],
+  "lines": [
+    { "msg": { "t": "f", "f": 0.5, "k": 0, "a": 0.2 }, "line": "F 0.5000 0.000 0.200" },
+    { "msg": { "t": "f", "f": -0.25, "k": 0.35, "a": 0.2, "s": [0.1, -0.2] }, "line": "F -0.2500 0.350 0.200 0.1000 -0.2000" },
+    { "msg": { "t": "f", "f": 1.2345, "k": 1, "a": 1 }, "line": "F 1.2345 1.000 1.000" },
+    { "msg": { "t": "f", "f": "x", "k": "x", "a": null, "s": [] }, "line": "F 0.0000 0.000 0.000" },
+    { "msg": { "t": "f", "f": 0, "s": [0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1] }, "line": "F 0.0000 0.000 0.000 0.1000 0.1000 0.1000 0.1000 0.1000 0.1000 0.1000 0.1000 0.1000 0.1000 0.1000 0.1000 0.1000 0.1000 0.1000 0.1000" },
+    { "msg": { "t": "test", "inv": true }, "line": "T -1" },
+    { "msg": { "t": "test" }, "line": "T 1" },
+    { "msg": { "t": "test", "inv": "yes" }, "line": "T 1" },
+    { "msg": { "t": "tel", "port": 20777, "d": {} }, "line": null },
+    { "msg": "F 1", "line": null },
+    { "msg": null, "line": null }
+  ],
+  "telemetryHosts": [
+    { "raw": "", "host": "127.0.0.1", "rejected": false },
+    { "raw": "  127.0.0.1  ", "host": "127.0.0.1", "rejected": false },
+    { "raw": "192.168.1.30", "host": "192.168.1.30", "rejected": false },
+    { "raw": "10.0.0.2", "host": "10.0.0.2", "rejected": false },
+    { "raw": "172.16.0.1", "host": "172.16.0.1", "rejected": false },
+    { "raw": "172.31.255.254", "host": "172.31.255.254", "rejected": false },
+    { "raw": "172.15.0.1", "host": "127.0.0.1", "rejected": true },
+    { "raw": "172.32.0.1", "host": "127.0.0.1", "rejected": true },
+    { "raw": "192.168.001.010", "host": "127.0.0.1", "rejected": true },
+    { "raw": "10.00.0.1", "host": "127.0.0.1", "rejected": true },
+    { "raw": "127.0.0.01", "host": "127.0.0.1", "rejected": true },
+    { "raw": "8.8.8.8", "host": "127.0.0.1", "rejected": true },
+    { "raw": "example.com", "host": "127.0.0.1", "rejected": true },
+    { "raw": "192.168.1.300", "host": "127.0.0.1", "rejected": true }
+  ],
+  "bridgePorts": [
+    { "raw": "", "want": 18500 },
+    { "raw": "18500", "want": 18500 },
+    { "raw": " 19000 ", "want": 19000 },
+    { "raw": "1", "want": 1 },
+    { "raw": "65535", "want": 65535 },
+    { "raw": "0", "want": 18500 },
+    { "raw": "-1", "want": 18500 },
+    { "raw": "65536", "want": 18500 },
+    { "raw": "18500.5", "want": 18500 },
+    { "raw": "abc", "want": 18500 },
+    { "raw": "18500px", "want": 18500 }
+  ],
+  "telemetryPayloads": [
+    { "port": 20777, "d": { "v": 1, "speedKmh": 120 }, "valid": true },
+    { "port": 1024, "d": {}, "valid": true },
+    { "port": 65535, "d": {}, "valid": true },
+    { "port": 1023, "d": {}, "valid": false },
+    { "port": 65536, "d": {}, "valid": false },
+    { "port": 20777.5, "d": {}, "valid": false },
+    { "port": "20777", "d": {}, "valid": false },
+    { "port": 20777, "d": [1], "valid": false },
+    { "port": 20777, "d": null, "valid": false },
+    { "port": 20777, "d": "hello", "valid": false },
+    { "port": 20777, "d": 42, "valid": false },
+    { "port": 20777, "d": true, "valid": false }
+  ],
+  "httpStatus": [
+    {
+      "host": "launcher",
+      "port": 18500,
+      "status": { "ok": false, "device": null, "axes": 0, "error": null },
+      "want": { "bridge": "librecorsa-ffb", "host": "launcher", "port": 18500, "ok": false, "device": null, "axes": 0, "error": null, "code": "waiting" }
+    },
+    {
+      "host": "node",
+      "port": 19000,
+      "status": { "ok": false, "device": null, "axes": 0, "error": "Telemetry only: no force feedback through the bridge" },
+      "want": { "bridge": "librecorsa-ffb", "host": "node", "port": 19000, "ok": false, "device": null, "axes": 0, "error": "Telemetry only: no force feedback through the bridge", "code": "telemetryOnly" }
+    },
+    {
+      "host": "launcher",
+      "port": 18500,
+      "status": { "ok": true, "device": "SIMAGIC Alpha EVO Wheelbase", "axes": 1, "error": null },
+      "want": { "bridge": "librecorsa-ffb", "host": "launcher", "port": 18500, "ok": true, "device": "SIMAGIC Alpha EVO Wheelbase", "axes": 1, "error": null, "code": "driving" }
+    },
+    {
+      "host": "node",
+      "port": 18500,
+      "status": { "ok": false, "device": "X", "axes": 0, "error": "No device took a force-feedback effect (X: Acquire failed (0x800700AA))." },
+      "want": {
+        "bridge": "librecorsa-ffb",
+        "host": "node",
+        "port": 18500,
+        "ok": false,
+        "device": "X",
+        "axes": 0,
+        "error": "The wheel is busy: another program holds its force feedback (another sim, the wheel's own software, or a browser tab driving it under Force feedback → Connection → Browser connection). Close it; the bridge tries again by itself",
+        "code": "busy"
+      }
+    }
+  ]
+}
