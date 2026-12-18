@@ -39,7 +39,7 @@ import sharp, { type OverlayOptions, type Sharp } from "sharp";
 import { LOGO_COLORS, WORDMARK, WORDMARK_TONES } from "../../src/components/ui/logo/geometry";
 import { LAUNCHER_ART, LAUNCHER_ART_DIR } from "../../src/lib/press";
 import { EMBLEM_TIGHT, ouEmblemPng, ico } from "./brand/raster";
-import { emblemMarkup, svgDoc } from "./brand/svg";
+import { ouEmblemMarkup, svgDoc } from "./brand/svg";
 import type { LauncherShot, LauncherShotInfo } from "./launcher-art/render";
 
 const ROOT = process.cwd();
