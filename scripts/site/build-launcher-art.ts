@@ -221,7 +221,7 @@ async function wordmarkInk(): Promise<Box> {
 
 /** The wordmark alone as an SVG cropped to its ink, `px` wide */
 const wordmarkSvg = (ink: Box, px: number) =>
-  svgDoc(wordmarkPaths(), { viewBox: `${ink.x} ${ink.y} ${ink.w} ${ink.h}`, width: px, title: "LibreCorsa" });
+  svgDoc(wordmarkPaths(), { viewBox: `${ink.x} ${ink.y} ${ink.w} ${ink.h}`, width: px, title: "Octane Union" });
 
 /**
  * The launcher logo: the emblem and the wordmark in one row, with no tagline (it would be unreadable at launcher sizes).
@@ -244,7 +244,7 @@ function titleLogo(ink: Box): { inner: string; viewBox: string; width: number; h
   const r = (v: number) => Math.round(v * 1000) / 1000;
   return {
     inner:
-      emblemMarkup("color", "full", "lclogo") +
+      ouEmblemMarkup("color", "full", "lclogo") +
       `<g transform="translate(${r(tx)} ${r(ty)}) scale(${r(ws)})">${wordmarkPaths()}</g>`,
     viewBox: `${emblemLeft - pad} ${emblemLeft - pad} ${width} ${height}`,
     width,
@@ -288,7 +288,7 @@ function fade(width: number, height: number, dir: "down" | "right", stops: [numb
  * Returns the layers to composite and the block's bottom edge.
  */
 async function stackedLogo(ink: Box, cx: number, top: number, emblemPx: number, wordPx: number, gap: number) {
-  const emblem = await emblemPng("full", emblemPx);
+  const emblem = await ouEmblemPng("full", emblemPx);
   const word = await sharp(Buffer.from(wordmarkSvg(ink, wordPx))).png().toBuffer();
   const wordH = (await sharp(word).metadata()).height!;
   const ex = Math.round(cx - emblemPx / 2);
@@ -334,7 +334,7 @@ async function compose(plates: string): Promise<void> {
   const logoSpec = fileOf("octane-union-logo-1280");
   const logoH = Math.round((logoSpec.width * logo.height) / logo.width);
   if (logoH !== logoSpec.height) throw new Error(`the logo is ${logoSpec.width} x ${logoH}: update LAUNCHER_ART in src/lib/press.ts`);
-  const logoSvg = svgDoc(logo.inner, { viewBox: logo.viewBox, width: logoSpec.width, title: "LibreCorsa" });
+  const logoSvg = svgDoc(logo.inner, { viewBox: logo.viewBox, width: logoSpec.width, title: "Octane Union" });
   put("octane-union-logo.svg", logoSvg);
   put(logoSpec.file, await sharp(Buffer.from(logoSvg)).png({ compressionLevel: 9 }).toBuffer());
 
